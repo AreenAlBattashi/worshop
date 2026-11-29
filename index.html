@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peer Collaborative Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, collegial workshop for teachers — confident, never stiff
+   IDEA: an open classroom door; the UTAS logo's square tiles become the building blocks of learning
+   PICTURE: a living mosaic of logo-coloured tiles on navy that echoes through every slide
+   COLOUR and TYPE: UTAS navy #29338E dominant, logo blue #3858A7 support, logo orange #F58821/#E66925 accent; Outfit + Nunito Sans
+   LAYOUT: full-screen slides in a sideways deck, top bar with logo + section map, every activity works by click */
+:root{color-scheme:light dark;
+ --navy:#29338E;--blue:#3858A7;--sky:#6E86C9;--orange:#E66925;--amber:#F58821;--deep:#1E2670;
+ --bg:light-dark(#ffffff,#121641);--ink:light-dark(#1d2257,#eef0ff);--soft:light-dark(#5b6080,#b9bde0);
+ --card:light-dark(#f2f3f8,#1d2257);--card2:light-dark(#eaeefa,#232a6b);--line:light-dark(#dfe2ee,#2f3780);--warm:light-dark(#fdefe5,#3a2a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.num{font-family:Outfit,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,48px);color:var(--ink)}
+h3{font-size:clamp(19px,1.8vw,24px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+/* top bar */
+.bar{position:fixed;inset:0 0 auto 0;height:64px;display:flex;align-items:center;gap:14px;padding:0 max(3vw,12px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+.logo{height:40px;background:#fff;border-radius:8px;padding:3px 8px;display:flex;align-items:center}
+.logo img{height:34px;display:block}
+.sess{font:600 15px Outfit,sans-serif;color:var(--soft);white-space:nowrap}
+.secs{margin-left:auto;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto}
+.secs button{height:38px;padding:0 14px;border-radius:8px;background:var(--card);font-weight:700;font-size:14px;white-space:nowrap}
+.secs button.on{background:var(--orange);color:#fff}
+.icon-btn{width:44px;height:44px;border-radius:10px;background:var(--card);display:grid;place-items:center;font-size:18px;flex:none}
+.prog{position:absolute;left:0;bottom:-1px;height:4px;background:var(--orange);transition:width .3s}
+/* deck */
+.deck{position:fixed;inset:64px 0 0 0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;overflow-y:auto;display:flex;flex-direction:column;padding:clamp(24px,4vw,56px) max(5vw,16px) 110px;position:relative}
+.wrap{max-width:1200px;width:100%;margin:auto}
+.tile .ic svg,.flip .f .ic svg,.rung .ic svg{width:40px;height:40px}
+.dark{background:var(--navy);color:#fff}.dark h2,.dark h1{color:#fff}
+.kick{display:flex;align-items:center;gap:10px;color:var(--amber);font-weight:700;font-size:15px;margin-bottom:10px}
+.kick::before{content:"";width:14px;height:14px;background:var(--orange)}
+.sub{color:var(--amber);font-weight:700;font-size:clamp(18px,1.8vw,22px);margin-top:8px}
+.lead{font-size:clamp(18px,1.6vw,21px);color:var(--soft);max-width:62ch}
+.grid{display:grid;gap:18px;margin-top:28px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tile{border-radius:4px;padding:22px;color:#fff}
+.c0{background:var(--navy)}.c1{background:var(--blue)}.c2{background:var(--sky)}.c3{background:var(--orange)}.c4{background:var(--deep)}
+.card{background:var(--card);border-radius:4px;padding:22px}
+.ic{width:52px;height:52px;display:grid;place-items:center;color:#fff;flex:none}
+.ic svg{width:26px;height:26px;fill:currentColor}
+.cite{color:var(--soft);font-style:italic;font-size:15px;margin-top:18px}
+.quote{font:700 clamp(26px,3.4vw,44px)/1.15 Outfit,sans-serif}
+.qmark{font:800 110px/0.6 Outfit,sans-serif;color:var(--orange);height:56px;display:block}
+/* steps */
+.step{opacity:0;transform:translateY(14px);transition:opacity .45s,transform .45s}
+.step.on{opacity:1;transform:none}
+.hint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);font-size:14px;color:var(--soft);background:var(--card);padding:6px 14px;border-radius:99px;white-space:nowrap}
+.dark .hint{background:rgba(255,255,255,.12);color:#dfe2ff}
+/* controls */
+.nav{position:fixed;right:max(3vw,12px);bottom:18px;display:flex;align-items:center;gap:10px;z-index:5}
+.nav .icon-btn{background:var(--orange);color:#fff;width:52px;height:52px;font-size:22px}
+.nav .count{font:600 15px Outfit,sans-serif;background:var(--card);padding:6px 12px;border-radius:8px}
+/* mosaic */
+.mosaic{display:grid;gap:10px;grid-template-columns:repeat(8,1fr)}
+.mosaic i{aspect-ratio:1;border-radius:3px;animation:tw 6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.mosaic i{animation:none}.step{transition:none}}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:5vw;align-items:center;min-height:100%}
+.hero h1{font-size:clamp(44px,6.2vw,84px);margin:18px 0}
+.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-radius:10px;background:var(--orange);color:#fff;font-weight:700}
+.btn.ghost{background:var(--card);color:var(--ink)}
+/* polls */
+.poll{display:grid;gap:12px;margin-top:26px}
+.opt{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:18px;background:var(--card);border-radius:4px;overflow:hidden;position:relative;min-height:74px;text-align:left;padding-right:18px}
+.opt .fill{position:absolute;inset:0 auto 0 0;background:var(--card2);transition:width .4s;z-index:0}
+.opt>*:not(.fill){position:relative;z-index:1}
+.opt .ic{height:100%;width:64px;min-height:74px}
+.opt b{font-size:clamp(17px,1.6vw,21px)}
+.opt .v{font:700 18px Outfit,sans-serif;white-space:nowrap}
+.opt.top{box-shadow:inset 0 0 0 3px var(--orange)}
+.opt.top .v::before{content:"Top pick · ";color:var(--orange)}
+.ptools{display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--soft);font-size:15px;flex-wrap:wrap}
+.ptools button{height:44px;padding:0 16px;border-radius:8px;background:var(--card);font-weight:700;font-size:14px}
+/* flip cards */
+.flip{perspective:1000px;min-height:300px}
+.flip .in{position:relative;height:100%;min-height:300px;transition:transform .6s;transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;padding:20px;border-radius:4px;color:#fff;display:flex;flex-direction:column}
+.flip .b{transform:rotateY(180deg);background:var(--card);color:var(--ink)}
+.flip .note{flex:1;margin-top:8px;background:var(--bg);border-radius:4px;padding:10px;font-size:15px;outline:1px solid var(--line);overflow:auto}
+.flip .tag{font-size:13px;font-weight:700;opacity:.85;margin-top:auto}
+/* misc */
+.cloud{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;min-height:90px;padding:16px;background:var(--card);border-radius:4px;margin-top:12px}
+.cloud span{font-family:Outfit,sans-serif;font-weight:700;line-height:1}
+.field{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.field input{flex:1;min-width:180px;height:50px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;padding:0 14px}
+.strike{text-decoration:line-through;color:var(--soft)}
+.ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:end;margin-top:26px;height:360px}
+.rung{color:#fff;padding:18px;border-radius:4px;text-align:left;display:flex;flex-direction:column;gap:4px;transition:transform .3s,box-shadow .3s}
+.rung.sel{transform:translateY(-8px);box-shadow:0 10px 0 -2px var(--amber)}
+.ring{position:relative;width:min(470px,86vw);aspect-ratio:1;margin:10px auto}
+.ring .o{position:absolute;inset:12%;border:3px dashed var(--line);border-radius:50%}
+.ring .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 18px Outfit,sans-serif;color:var(--soft)}
+.node{position:absolute;width:23%;aspect-ratio:1;transform:translate(-50%,-50%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:15px;border-radius:4px}
+.node svg{width:26px;height:26px;fill:#fff}
+.eq{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:center;margin-top:22px}
+.eq>div{min-height:110px;display:grid;place-items:center;font:700 clamp(18px,2.2vw,28px) Outfit,sans-serif;border-radius:4px;text-align:center;padding:10px}
+.eq .op{font:800 54px Outfit,sans-serif;color:var(--navy);min-height:0}
+.eq .grey{background:var(--card);color:var(--soft)}
+.timer{display:grid;place-items:center;margin:18px auto 0;width:220px;height:220px;position:relative}
+.timer svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.timer .t{font:800 52px Outfit,sans-serif}
+.check{display:flex;align-items:center;gap:18px;width:100%;text-align:left;background:var(--card);border-radius:4px;padding:18px 20px;min-height:92px}
+.check .box{width:46px;height:46px;border:3px solid var(--blue);display:grid;place-items:center;flex:none;color:#fff;font-size:24px}
+.check.done .box{background:var(--blue)}
+.check .num{font-size:14px;color:var(--orange);font-weight:700;font-family:"Nunito Sans",sans-serif}
+.drop{border:3px dashed var(--line);border-radius:4px;display:grid;place-items:center;text-align:center;color:var(--soft);min-height:360px;cursor:pointer;overflow:hidden;background:var(--card);padding:0}
+.drop img{width:100%;height:100%;object-fit:cover;display:block}
+.hands{display:flex;align-items:center;gap:14px;margin-top:22px}
+.hands button{width:52px;height:52px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-size:26px;font-weight:700}
+.hands .num{font-size:56px}
+@media(max-width:900px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr}.sess{display:none}.secs button{padding:0 10px}}
+@media(max-width:600px){.g2,.g3,.g4,.g5{grid-template-columns:1fr}.ladder{height:auto;grid-template-columns:1fr 1fr}.rung{height:auto!important}.eq{grid-template-columns:1fr}.eq .op{min-height:0}.secs .lbl{display:none}.hint{display:none}body{font-size:16px}}
+/* live mode */
+.pill{height:40px;padding:0 14px;border-radius:10px;background:var(--card);font-weight:700;font-size:14px;white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:8px}
+.live #loginBtn{background:#1f9d55;color:#fff}
+#attBtn{background:var(--navy);color:#fff}
+.modal{position:fixed;inset:0;background:rgba(15,18,60,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);color:var(--ink);border-radius:12px;padding:28px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.sheet.wide{width:min(860px,100%)}
+.sheet input{width:100%;height:50px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;padding:0 14px;margin-top:12px}
+.sheet table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+.sheet td,.sheet th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.qrbox{background:#fff;padding:22px;border-radius:12px;justify-self:center;box-shadow:0 0 0 8px var(--orange)}
+#qr img,#qr canvas{display:block;width:min(300px,60vw)!important;height:auto!important}
+.url{font:700 clamp(18px,1.8vw,24px) Outfit,sans-serif;color:var(--blue);margin:18px 0;overflow-wrap:anywhere}
+.joined{display:flex;align-items:baseline;gap:10px;font-weight:700}.joined .num{font-size:56px;color:var(--orange)}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.names span{background:var(--card);padding:6px 12px;border-radius:99px;font-weight:600;font-size:15px}
+.toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);background:var(--deep);color:#fff;padding:12px 18px;border-radius:10px;z-index:30;max-width:90vw}
+.toast[hidden]{display:none}
+.livetag{display:none}.live .livetag{display:inline}
+</style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<header class="bar">
+ <div class="logo"><img alt="University of Technology and Applied Sciences" src="logo.png"></div>
+ <span class="sess">Peer Collaborative Learning</span>
+ <nav class="secs" id="secs" aria-label="Sections"></nav>
+ <button class="pill" id="attBtn" hidden title="Attendance">👥 <span id="attN">0</span></button>
+ <button class="pill" id="loginBtn">Presenter sign in</button>
+ <button class="icon-btn" id="fs" title="Full screen" aria-label="Full screen">⤢</button>
+ <div class="prog" id="prog"></div>
+</header>
+
+<main class="deck" id="deck">
+
+<section class="slide dark" id="welcome" data-sec="0">
+ <div class="wrap hero">
+  <div>
+   <div class="kick">Teaching for Impact · Fall 26-27</div>
+   <h1>Peer Collaborative Learning</h1>
+   <p class="sub" style="font-size:clamp(20px,2.2vw,28px)">Learning With &amp; From Each Other</p>
+   <p style="color:#c9ccf0;margin:26px 0">Presented by <b style="color:#fff">Raqiya Al Salehi</b></p>
+   <button class="btn" data-go="join">Start the session →</button>
+  </div>
+  <div class="mosaic" id="mosaic" aria-hidden="true"></div>
+ </div>
+</section>
+
+<section class="slide" id="join" data-sec="0">
+ <div class="wrap grid g2" style="margin-top:0;align-items:center">
+  <div>
+   <div class="kick">Join on your phone</div>
+   <h2>Scan to sign in and take part</h2>
+   <p class="lead" style="margin-top:14px">Sign in once to record your attendance. Your phone follows the slides and shows each question when it is time to answer.</p>
+   <p class="url" id="joinUrl"></p>
+   <div class="joined"><span class="num" id="joinN">0</span> checked in</div>
+   <div class="names" id="joinNames"></div>
+  </div>
+  <div class="qrbox"><div id="qr"></div></div>
+ </div>
+</section>
+
+<section class="slide" id="journey" data-sec="0">
+ <div class="wrap">
+  <h2>Today's Journey</h2>
+  <p class="sub">Choose any part of the session to jump straight there</p>
+  <div class="grid g5" id="journeyTiles"></div>
+ </div>
+</section>
+
+<section class="slide" id="quick-question" data-sec="0">
+ <div class="wrap">
+  <div class="kick">A Quick Question</div>
+  <h2>Where do your best teaching ideas come from?</h2>
+  <div class="poll" data-poll="ideas"></div>
+  <div class="ptools" data-tools="ideas"></div>
+ </div>
+</section>
+
+<section class="slide" id="personal-reflection" data-sec="0">
+ <div class="wrap grid g2" style="margin-top:0;align-items:center">
+  <div>
+   <div class="kick">A Personal Reflection</div>
+   <h2 style="display:flex;gap:14px;align-items:center"><span class="ic c3" data-i="pin"></span>Left Corner of This Hall</h2>
+   <div style="margin-top:34px;display:grid;gap:8px">
+    <p class="step quote" style="margin:0;color:var(--navy)">Listening.</p>
+    <p class="step quote" style="margin:0;color:var(--blue)">Learning.</p>
+    <p class="step quote" style="margin:0;color:var(--orange)">Reflecting.</p>
+   </div>
+  </div>
+  <label class="drop" id="drop"><input type="file" accept="image/*" hidden id="photo"><span id="dropTxt"><span class="ic c0" style="margin:0 auto 10px" data-i="camera"></span>Click or drop a photo of the hall or audience</span></label>
+ </div>
+</section>
+
+<section class="slide" id="peer-learning" data-sec="0">
+ <div class="wrap">
+  <h2>What Is Peer Learning?</h2>
+  <div class="grid g3">
+   <div class="tile c0 step"><span data-i="hands" class="ic" style="padding:0;width:auto;justify-content:start"></span><p style="margin:18px 0 0">Learning</p><h3 style="font-size:36px">With</h3></div>
+   <div class="tile c1 step"><span data-i="bulb" class="ic" style="padding:0;width:auto;justify-content:start"></span><p style="margin:18px 0 0">Learning</p><h3 style="font-size:36px">From</h3></div>
+   <div class="tile c2 step"><span data-i="users" class="ic" style="padding:0;width:auto;justify-content:start"></span><p style="margin:18px 0 0">Learning</p><h3 style="font-size:36px">Alongside</h3></div>
+  </div>
+  <div class="step tile" style="background:var(--amber);color:var(--deep);margin-top:18px;font:700 28px Outfit,sans-serif">... Colleagues</div>
+  <div class="step card" style="margin-top:18px;display:flex;gap:18px;align-items:flex-start">
+   <span class="qmark" style="font-size:80px;height:40px">“</span>
+   <div><p class="quote" style="font-size:clamp(20px,2.2vw,28px);font-weight:600;font-style:italic;margin:0">Professional learning is most powerful when it is collaborative rather than individual.</p><p style="color:var(--orange);font-weight:700;margin:10px 0 0">Helen Timperley (2008)</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="colleague" data-sec="0">
+ <div class="wrap grid g2" style="margin-top:0">
+  <div>
+   <div class="kick">Think About a Colleague</div>
+   <h2>Think about a colleague who has influenced your teaching practice.</h2>
+   <p class="lead" style="margin-top:22px">Maybe you shared a classroom strategy, observed one of your lessons, recommended a useful tool, or simply had a conversation that changed the way you approached learning.</p>
+  </div>
+  <div class="tile c3 step" style="padding:32px">
+   <span class="ic" data-i="hand" style="width:auto;justify-content:start;padding:0"></span>
+   <h3 style="font-size:clamp(24px,2.6vw,32px);margin-top:18px">How many of you have learned something valuable from a colleague in the last year?</h3>
+   <div class="hands"><button id="hMinus" aria-label="One fewer hand">−</button><span class="num" id="hNum">0</span><button id="hPlus" aria-label="One more hand">+</button><span>hands raised</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide dark" id="inspiration" data-sec="1">
+ <div class="wrap" style="max-width:980px;padding-top:4vh">
+  <div class="kick">From Observation to Inspiration</div>
+  <span class="qmark">“</span>
+  <p class="quote" style="margin:24px 0 18px">Professional learning is most powerful when it is collaborative rather than individual.</p>
+  <p style="color:var(--amber);font-weight:700;font-size:20px">— Helen Timperley (2008)</p>
+  <p class="step tile c3" style="display:inline-block;margin-top:24px;font:700 22px Outfit,sans-serif">Every Classroom Has Something to Teach Us</p>
+ </div>
+</section>
+
+<section class="slide" id="my-why" data-sec="1">
+ <div class="wrap">
+  <h2>My “Why”</h2>
+  <p class="lead" style="margin-top:12px">When you hear the words <b>classroom visit</b>, what is the first word that comes to mind?</p>
+  <form class="field" id="wordForm"><input id="wordIn" placeholder="Type a word and press Enter" maxlength="24" aria-label="First word"><button class="btn" type="submit">Add</button><button class="btn ghost" type="button" id="wordClear">Clear</button></form>
+  <div class="cloud" id="cloud"></div>
+  <p class="sub step" style="margin-top:26px">What if classroom visits were...</p>
+  <div class="grid g2 step" style="margin-top:12px;grid-template-columns:1.7fr 1fr">
+   <div class="grid g3" style="margin-top:0">
+    <div class="card" style="text-align:center"><span class="ic c0" style="margin:0 auto" data-i="check"></span><h3 style="margin-top:14px">Supportive</h3></div>
+    <div class="card" style="text-align:center"><span class="ic c1" style="margin:0 auto" data-i="check"></span><h3 style="margin-top:14px">Collegial</h3></div>
+    <div class="card" style="text-align:center"><span class="ic c2" style="margin:0 auto" data-i="check"></span><h3 style="margin-top:14px">Reflective</h3></div>
+   </div>
+   <div class="card" style="background:var(--warm)"><b style="color:var(--orange);font-size:20px">NOT</b>
+    <h3 class="strike" style="margin-top:14px">Evaluative</h3><h3 class="strike" style="margin-top:12px">Judgmental</h3></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="learning-walks" data-sec="1">
+ <div class="wrap">
+  <h2>Classroom Learning Walks</h2>
+  <p class="sub">A continuous cycle</p>
+  <div class="grid g5" id="walk"></div>
+  <p class="cite">Adapted from City et al. (2009) and Hall &amp; Simeral (2015).</p>
+ </div>
+</section>
+
+<section class="slide" id="what-happened" data-sec="1">
+ <div class="wrap">
+  <h2>What Actually Happened?</h2>
+  <p class="sub">Tap a card to flip it and note one quick example</p>
+  <div class="grid g5" id="flips"></div>
+ </div>
+</section>
+
+<section class="slide" id="research" data-sec="1">
+ <div class="wrap">
+  <h2>What Does Research Say?</h2>
+  <p class="lead" style="margin-top:8px">Collaborative learning works · Reflection matters · Trust matters · Dialogue matters</p>
+  <div class="grid g2" id="finds"></div>
+ </div>
+</section>
+
+<section class="slide" id="resonates" data-sec="1">
+ <div class="wrap">
+  <div class="kick">Reflection Question</div>
+  <h2>Which finding resonates most with you?</h2>
+  <div class="poll" data-poll="finding"></div>
+  <div class="ptools" data-tools="finding"></div>
+ </div>
+</section>
+
+<section class="slide" id="supportive-feedback" data-sec="2">
+ <div class="wrap grid g2" style="margin-top:0;grid-template-columns:1.5fr 1fr">
+  <div>
+   <div class="kick">Before We Look at the Form...</div>
+   <h2>What makes feedback feel supportive?</h2>
+   <div class="poll" data-poll="feedback"></div>
+   <div class="ptools" data-tools="feedback"></div>
+  </div>
+  <div class="tile c0 step" style="padding:30px;align-self:center">
+   <span class="ic" style="background:var(--amber);color:var(--deep)" data-i="bulb"></span>
+   <p style="font-size:21px;margin:20px 0">Effective feedback is built on trust, dialogue, reflection, and a focus on improvement rather than judgment.</p>
+   <p style="color:var(--amber);font-weight:700;font-style:italic;margin:0">Hattie &amp; Timperley (2007)</p>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="ladder" data-sec="2">
+ <div class="wrap">
+  <h2>The Ladder of Feedback</h2>
+  <p class="sub">Perkins (2003) · climb one rung at a time</p>
+  <div class="ladder" id="ladderEl"></div>
+ </div>
+</section>
+
+<section class="slide" id="pause" data-sec="2">
+ <div class="wrap" style="text-align:center;max-width:900px">
+  <span class="ic c3" style="margin:0 auto" data-i="pause"></span>
+  <p class="kick" style="justify-content:center;margin-top:16px">Pause &amp; Reflect</p>
+  <h2>What kind of feedback would make you excited to invite a colleague back into your classroom?</h2>
+  <div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--card)" stroke-width="8"/><circle id="tArc" cx="50" cy="50" r="45" fill="none" stroke="var(--orange)" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="0"/></svg><span class="t" id="tTxt">1:00</span></div>
+  <div class="ptools" style="justify-content:center"><button id="tGo">Start</button><button id="tReset">Reset</button><button data-min="1">1 min</button><button data-min="2">2 min</button><button data-min="3">3 min</button></div>
+ </div>
+</section>
+
+<section class="slide" id="reflection-research" data-sec="3">
+ <div class="wrap">
+  <h2>The Research Behind Reflection</h2>
+  <p class="sub">Schön (1983); Kolb (1984)</p>
+  <div class="eq"><div class="grey">Experience</div><div class="op" style="color:var(--orange)">≠</div><div class="grey" style="grid-column:3/6">Improvement</div></div>
+  <div class="eq step"><div class="c1" style="color:#fff">Reflection</div><div class="op">+</div><div class="c3" style="color:#fff">Action</div><div class="op">=</div><div class="c0" style="color:#fff">Improvement</div></div>
+ </div>
+</section>
+
+<section class="slide" id="reflective-practice" data-sec="3">
+ <div class="wrap grid g2" style="margin-top:0;align-items:center">
+  <div><h2>Reflective Practice</h2><div class="ring" id="ring"><div class="o"></div><div class="c">Reflective<br>Practice</div></div></div>
+  <div class="tile c0 step" style="padding:32px"><span class="qmark">“</span>
+   <p style="font-size:clamp(20px,2vw,26px);font-style:italic;margin:26px 0 14px">Reflective practice is a process of learning through and from experience to gain new insights into practice.</p>
+   <p style="color:var(--amber);font-weight:700;margin:0">Schön (1983)</p></div>
+ </div>
+</section>
+
+<section class="slide" id="discussion" data-sec="3">
+ <div class="wrap">
+  <div class="kick">Discussion</div>
+  <h2>Which stage do we skip most often?</h2>
+  <div class="poll" data-poll="skip"></div>
+  <div class="ptools" data-tools="skip"></div>
+ </div>
+</section>
+
+<section class="slide" id="mission" data-sec="3">
+ <div class="wrap">
+  <h2>Your Learning Mission</h2>
+  <p class="sub">During your visit, collect: <span id="mCount" style="color:var(--soft)"></span></p>
+  <div class="grid g2" id="missionEl"></div>
+  <p class="cite livetag" id="mLive"></p>
+ </div>
+</section>
+
+<section class="slide dark" id="the-room" data-sec="4">
+ <div class="wrap" style="text-align:center;max-width:1000px;padding-top:6vh">
+  <span class="qmark">“</span>
+  <h1 style="font-size:clamp(38px,5.6vw,72px);margin-top:24px">The Smartest Person in the Room Is the Room</h1>
+  <p class="step" style="color:var(--amber);font-weight:700;font-size:24px;margin-top:22px">— David Weinberger</p>
+  <p class="step" style="color:#c9ccf0;font-style:italic;font-size:20px">When classroom doors open, professional learning begins.</p>
+ </div>
+</section>
+
+<section class="slide" id="final-thought" data-sec="4">
+ <div class="wrap" style="max-width:1000px">
+  <h2>A Final Thought</h2>
+  <p class="quote" style="font-weight:500;color:var(--ink);margin:30px 0">The best professional development is not always found in workshops or books.</p>
+  <div class="tile c3 step" style="display:flex;gap:20px;align-items:center;padding:30px"><span class="ic" data-i="chat" style="width:auto;padding:0"></span><p class="quote" style="margin:0;font-size:clamp(22px,2.6vw,34px)">Sometimes, it begins with a simple conversation between colleagues.</p></div>
+  <p class="cite">Inspired by Darling-Hammond et al. (2017) and Hargreaves &amp; O'Connor (2018).</p>
+ </div>
+</section>
+
+<section class="slide dark" id="thank-you" data-sec="4">
+ <div class="wrap hero">
+  <div>
+   <h1>Thank You</h1>
+   <p class="quote" style="font-size:clamp(24px,2.8vw,34px);line-height:1.5;margin:0"><span>Open Doors.</span><br><span style="color:var(--amber)">Shared Learning.</span><br><span style="color:var(--orange)">Collective Growth.</span></p>
+   <p style="color:#c9ccf0;font-style:italic;font-size:20px;margin:26px 0">Every classroom has something to teach us.</p>
+   <button class="btn" data-go="welcome">Back to the start</button>
+  </div>
+  <div class="mosaic" id="mosaic2" aria-hidden="true"></div>
+ </div>
+</section>
+
+</main>
+
+<div class="modal" id="modal" hidden><form class="sheet" id="lForm"><h3>Presenter sign in</h3><p style="color:var(--soft);margin:6px 0 0">Use an account listed as a presenter in Supabase.</p>
+ <input id="lEmail" type="email" placeholder="Email" autocomplete="email" required><input id="lPass" type="password" placeholder="Password" autocomplete="current-password" required>
+ <p id="lMsg" style="color:var(--orange);min-height:1.5em;margin:10px 0"></p><div class="ptools" style="margin:0"><button class="btn" type="submit">Sign in</button><button class="btn ghost" type="button" id="lCancel">Cancel</button></div></form></div>
+<div class="modal" id="att" hidden><div class="sheet wide"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin-right:auto">Attendance · <span id="attN2">0</span></h3><button class="btn" id="attCsv">Download CSV</button><button class="btn ghost" id="attClose">Close</button></div>
+ <table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Joined</th></tr></thead><tbody id="attList"></tbody></table></div></div>
+<div class="toast" id="toast" hidden></div>
+<div class="nav"><button class="icon-btn" id="prev" aria-label="Previous">←</button><span class="count" id="count">1 / 22</span><button class="icon-btn" id="next" aria-label="Next">→</button></div>
+
+<script>
+{
+const I={
+ book:'<path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/>',
+ cap:'<path d="M12 3 1 9l11 6 9-4.9V17h2V9zM5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8z"/>',
+ globe:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2h3a15 15 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.9A15 15 0 0 0 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.9a15 15 0 0 0 1.3-3.9h3a8 8 0 0 1-4.3 3.9zm1.7-5.9a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/>',
+ users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-4 0-7 2-7 4.5V20h14v-2.5C16 15 13 13 9 13zm8 0c-.5 0-1 0-1.4.1 1.5 1.1 2.4 2.6 2.4 4.4V20h5v-2.5c0-2.5-2.7-4.5-6-4.5z"/>',
+ pin:'<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>',
+ camera:'<path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/>',
+ hands:'<path d="M12.6 5.4 10 8l1.4 1.4 2.6-2.6 4 4-2 2-4.6-4.6-1.4 1.4L14.6 14l-1.3 1.3-3-3-1.4 1.4 3 3-1 1-3-3-1.4 1.4 3 3-.6.6L2 13.9 6.8 9l3-3a3 3 0 0 1 2.8-.6zM22 10l-6-6-1.4 1.4 6 6z"/>',
+ bulb:'<path d="M9 21h6v-1H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/>',
+ hand:'<path d="M21 7a1.5 1.5 0 0 0-3 0v5h-1V4a1.5 1.5 0 0 0-3 0v8h-1V2.5a1.5 1.5 0 0 0-3 0V12H9V5a1.5 1.5 0 0 0-3 0v10l-2.3-2.3a1.5 1.5 0 0 0-2.2 2l4.7 5.6A6 6 0 0 0 10.8 22H15a6 6 0 0 0 6-6z"/>',
+ check:'<path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>',
+ search:'<path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/>',
+ brain:'<path d="M9 2a3 3 0 0 0-3 3 3 3 0 0 0-3 3c0 1 .5 2 1.2 2.5A3.5 3.5 0 0 0 6 17a3 3 0 0 0 3 3 2 2 0 0 0 2-2V3.5A1.5 1.5 0 0 0 9 2zm6 0a1.5 1.5 0 0 0-2 1.5V18a2 2 0 0 0 2 2 3 3 0 0 0 3-3 3.5 3.5 0 0 0 1.8-6.5A3 3 0 0 0 21 8a3 3 0 0 0-3-3 3 3 0 0 0-3-3z"/>',
+ chat:'<path d="M4 4h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm16 4h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-1v3l-4-3h-5a1 1 0 0 1-1-1v-1h6a3 3 0 0 0 3-3z"/>',
+ rocket:'<path d="M14 3c3-1 6-1 7 0 1 1 1 4 0 7l-5 5-2 5-2-2-1-3-3-1-2-2 5-2zm1.5 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 16c-2 1-2 4-2 5 1 0 4 0 5-2z"/>',
+ repeat:'<path d="M12 4V1L8 5l4 4V6a6 6 0 0 1 6 6 6 6 0 0 1-.7 2.8l1.5 1.5A8 8 0 0 0 12 4zm0 14a6 6 0 0 1-6-6c0-1 .3-2 .7-2.8L5.2 7.7A8 8 0 0 0 12 20v3l4-4-4-4z"/>',
+ phone:'<path d="M16 1H8a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm-4 21a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm4-4H8V4h8z"/>',
+ target:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm0-14a6 6 0 1 0 0 12 6 6 0 0 0 0-12zm0 10a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>',
+ clap:'<path d="M8 6l1.5-1.5L16 11l-1.5 1.5zM5 9l1.5-1.5L14 15l-1.5 1.5zM4 13l1.4-1.4 5.6 5.6L9.6 18.6zM12 3l2-2 1 3zm6 2 3-1-1 3zM17 9l6 6-6 6-9-9 3-3z"/>',
+ lock:'<path d="M18 9h-1V7a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM9 7a3 3 0 0 1 6 0v2H9z"/>',
+ heart:'<path d="M12 21 10.6 19.7C5.4 15 2 12 2 8.4 2 5.4 4.4 3 7.4 3 9.1 3 10.8 3.8 12 5c1.1-1.3 2.8-2 4.5-2 3 0 5.4 2.4 5.4 5.4 0 3.6-3.4 6.6-8.6 11.3z"/>',
+ warn:'<path d="M1 21h22L12 2zm12-3h-2v-2h2zm0-4h-2v-4h2z"/>',
+ eye:'<path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>',
+ done:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.4-1.4 3.6 3.6 7.6-7.6L19 8z"/>',
+ pause:'<path d="M6 19h4V5H6zm8-14v14h4V5z"/>',
+ door:'<path d="M14 2 4 4v17h10V2zm-3 11a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm5-9v17h4V4z"/>',
+ seed:'<path d="M12 22v-8C9 14 4 13 3 7c5 0 8 2 9 5 1-5 5-8 10-8-1 6-6 8-9 8v10z"/>'};
+const svg=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+const C=['c0','c1','c2','c3','c4'];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LIVE={on:false,counts:{},words:{},hands:0,att:[]};
+const store={get(k,d){try{const v=localStorage.getItem('pcl-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('pcl-'+k,JSON.stringify(v))}catch(e){}}};
+
+const SECS=[['Opening','door','quick-question'],['Classroom Visits','eye','inspiration'],['Feedback','chat','supportive-feedback'],['Reflection','brain','reflection-research'],['Closing','seed','the-room']];
+
+// static fills
+$('#secs').innerHTML=SECS.map((s,i)=>`<button data-sec-go="${i}" title="${s[0]}">${i+1}<span class="lbl"> · ${s[0]}</span></button>`).join('');
+$('#journeyTiles').innerHTML=SECS.map((s,i)=>`<button class="tile ${C[i]}" data-go="${s[2]}" style="text-align:left;min-height:260px;display:flex;flex-direction:column;gap:14px"><span class="ic" style="width:auto;justify-content:start">${svg(s[1])}</span><h3 style="font-size:26px;margin-top:auto">${s[0]}</h3><span style="font-weight:700">Go →</span></button>`).join('');
+const walk=[['search','Observe'],['brain','Reflect'],['chat','Discuss'],['rocket','Improve'],['repeat','Repeat']];
+$('#walk').innerHTML=walk.map((w,i)=>`<div class="tile ${C[i]} step" style="min-height:200px;margin-top:${i*22}px;display:flex;flex-direction:column;gap:12px"><span class="ic" style="width:auto;justify-content:start">${svg(w[0])}</span><h3 style="margin-top:auto;font-size:26px">${w[1]}${i<4?' →':' ↺'}</h3></div>`).join('');
+const fl=[['phone','Technology','A technology tool I adopted'],['target','Questioning','A questioning strategy I stole'],['clap','Engagement','An engagement technique I copied'],['bulb','Lesson idea','A lesson idea I adapted'],['hands','Relationships','A new professional relationship']];
+const notes=store.get('notes',{});
+$('#flips').innerHTML=fl.map((f,i)=>`<div class="flip" data-i="${i}"><div class="in"><button class="f ${C[i]}" aria-label="Flip: ${f[2]}"><span class="ic" style="width:auto;justify-content:start">${svg(f[0])}</span><h3 style="margin-top:22px;text-align:left">${f[2]}</h3><span class="tag">${f[1]} · tap to add an example</span></button><div class="b"><b>${f[2]}</b><div class="note" contenteditable="true" data-n="${i}" aria-label="Example"></div><button class="tag" style="color:var(--orange);text-align:left;padding:10px 0 0">← Flip back</button></div></div></div>`).join('');
+$$('.note').forEach(n=>{n.textContent=notes[n.dataset.n]||'';n.addEventListener('input',()=>{notes[n.dataset.n]=n.textContent;store.set('notes',notes)})});
+$$('.flip').forEach(f=>{f.querySelector('.f').onclick=()=>{f.classList.add('open');setTimeout(()=>f.querySelector('.note').focus(),350)};f.querySelector('.b>button').onclick=()=>f.classList.remove('open')});
+const finds=[['hands','Collaboration Improves Practice','Cordingley et al. (2015)'],['users','Collaborative Learning Is Most Powerful','Timperley (2008)'],['lock','Trust Enables Growth','Gosling (2014)'],['brain','Reflection Drives Improvement','Schön (1983); Kolb (1984)']];
+$('#finds').innerHTML=finds.map((f,i)=>`<div class="card step" style="display:flex;gap:20px;align-items:center;padding:0;overflow:hidden"><span class="ic ${C[i]}" style="width:120px;height:130px">${svg(f[0])}</span><div style="padding:16px 16px 16px 0"><h3>${f[1]}</h3><p style="color:var(--orange);font-style:italic;margin:8px 0 0">${f[2]}</p></div></div>`).join('');
+const rungs=[['search','Clarify','Ask clarifying questions'],['heart','Value','Name what works well'],['warn','Concern','Share puzzles & concerns'],['bulb','Suggest','Offer ideas to improve']];
+$('#ladderEl').innerHTML=rungs.map((r,i)=>`<button class="rung ${['c2','c1','c3','c0'][i]} step" style="height:${45+i*18}%"><span class="ic" style="width:auto;justify-content:start;height:auto">${svg(r[0])}</span><span style="margin-top:auto;font-size:14px;font-weight:700;opacity:.85">Step ${i+1}</span><h3 style="font-size:28px">${r[1]}</h3><span style="font-size:15px">${r[2]}</span></button>`).join('');
+$$('.rung').forEach(r=>r.onclick=()=>{$$('.rung').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')});
+const ring=[['eye','Observe'],['brain','Reflect'],['chat','Discuss'],['done','Refine'],['rocket','Improve']];
+$('#ring').insertAdjacentHTML('beforeend',ring.map((r,i)=>{const a=(-90+i*72)*Math.PI/180;return `<div class="node ${C[i]} step" style="left:${50+38*Math.cos(a)}%;top:${50+38*Math.sin(a)}%">${svg(r[0])}${r[1]}</div>`}).join(''));
+const mis=['Strategy','Question','Engagement Technique','Reflection'];
+let mdone=store.get('mission',[]);
+function drawMission(){$('#missionEl').innerHTML=mis.map((m,i)=>`<button class="check ${mdone.includes(i)?'done':''}" data-m="${i}"><span class="box">${mdone.includes(i)?'✓':''}</span><span><span class="num">ONE</span><h3>${m}</h3></span></button>`).join('');$('#mCount').textContent=`· ${mdone.length} of 4 collected`}
+$('#missionEl').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=+b.dataset.m;mdone=mdone.includes(i)?mdone.filter(x=>x!==i):[...mdone,i];store.set('mission',mdone);drawMission()};
+drawMission();
+$$('[data-i]').forEach(e=>{if(e.dataset.i in I&&!e.classList.contains('flip'))e.innerHTML=svg(e.dataset.i)});
+// mosaics
+const pal=['#29338E','#3A44A0','#3858A7','#6E86C9','#9DB0DE','#E66925','#F58821','#1E2670','#3A44A0'];
+function mosaic(el,seed){let s=seed;const r=()=>(s=(s*9301+49297)%233280)/233280;el.innerHTML=Array.from({length:64},(_,i)=>{const c=i%8,row=i/8|0;const hide=c+row<3||r()<.08;return `<i style="background:${hide?'transparent':pal[Math.floor(r()*pal.length)]};animation-delay:${(r()*6).toFixed(2)}s"></i>`}).join('')}
+mosaic($('#mosaic'),7);mosaic($('#mosaic2'),19);
+
+// polls
+const POLLS={ideas:[['book','Research'],['cap','Workshops'],['globe','Online Communities'],['users','Colleagues']],
+ finding:[['hands','Collaboration'],['brain','Reflection'],['lock','Trust'],['chat','Discussion']],
+ feedback:[['A','Constructive Feedback'],['B','Trust & Confidentiality'],['C','Learning Not Judging'],['D','Reflection & Dialogue']],
+ skip:[['eye','Observation'],['brain','Reflection'],['chat','Conversation'],['done','Action']]};
+const votes=store.get('votes',{});
+function drawPoll(k){const o=POLLS[k],v=(LIVE.on?LIVE.counts[k]:votes[k])||o.map(()=>0),tot=v.reduce((a,b)=>a+b,0),mx=Math.max(...v);
+ $(`[data-poll="${k}"]`).innerHTML=o.map((x,i)=>{const p=tot?Math.round(v[i]/tot*100):0;return `<button class="opt ${tot&&v[i]===mx?'top':''}" data-k="${k}" data-o="${i}" aria-label="Vote ${esc(x[1])}"><span class="fill" style="width:${p}%"></span><span class="ic ${C[i]}">${x[0].length===1?`<b style="font:800 24px Outfit,sans-serif">${x[0]}</b>`:svg(x[0])}</span><b>${esc(x[1])}</b><span class="v">${v[i]} · ${p}%</span></button>`}).join('');
+ $(`[data-tools="${k}"]`).innerHTML=LIVE.on?`<span>${tot} answer${tot===1?'':'s'} from phones · updating live</span><button data-lreset="${k}">Clear answers</button>`:`<span>${tot} vote${tot===1?'':'s'} · tap an option to add a vote</span><button data-undo="${k}">Undo last</button><button data-reset="${k}">Reset</button>`}
+const hist={};
+document.addEventListener('click',e=>{const b=e.target.closest('.opt');if(b){if(LIVE.on)return;const k=b.dataset.k,i=+b.dataset.o;votes[k]=votes[k]||POLLS[k].map(()=>0);votes[k][i]++;(hist[k]=hist[k]||[]).push(i);store.set('votes',votes);drawPoll(k);return}
+ const u=e.target.closest('[data-undo]');if(u){const k=u.dataset.undo,h=hist[k];if(h&&h.length){votes[k][h.pop()]--;store.set('votes',votes);drawPoll(k)}return}
+ const r=e.target.closest('[data-reset]');if(r){const k=r.dataset.reset;votes[k]=POLLS[k].map(()=>0);hist[k]=[];store.set('votes',votes);drawPoll(k);return}
+ const g=e.target.closest('[data-go]');if(g){go(slides.findIndex(s=>s.id===g.dataset.go),true);return}
+ const sg=e.target.closest('[data-sec-go]');if(sg){go(slides.findIndex(s=>s.id===SECS[+sg.dataset.secGo][2]),true)}});
+Object.keys(POLLS).forEach(drawPoll);
+
+// hands
+let hands=store.get('hands',0);const hN=$('#hNum');const sh=()=>{hN.textContent=hands;store.set('hands',hands)};sh();
+$('#hPlus').onclick=()=>{hands++;sh()};$('#hMinus').onclick=()=>{hands=Math.max(0,hands-1);sh()};
+
+// word cloud
+let words=store.get('words',{});
+function drawCloud(){const e=Object.entries(LIVE.on?LIVE.words:words),mx=Math.max(1,...e.map(x=>x[1]));const cols=['var(--navy)','var(--blue)','var(--orange)','var(--sky)','var(--amber)'];
+ $('#cloud').innerHTML=e.length?e.map(([w,n],i)=>`<span style="font-size:${18+n/mx*30}px;color:${cols[i%5]}">${esc(w)}</span>`).join(''):`<span style="font:400 16px 'Nunito Sans',sans-serif;color:var(--soft)">${LIVE.on?'Answers from phones will appear here':'Words from the room will appear here'}</span>`}
+$('#wordForm').onsubmit=e=>{e.preventDefault();const w=$('#wordIn').value.trim().toLowerCase();if(w){words[w]=(words[w]||0)+1;store.set('words',words);drawCloud()}$('#wordIn').value=''};
+$('#wordClear').onclick=()=>{words={};store.set('words',words);drawCloud()};drawCloud();
+
+// photo
+const ph=$('#photo'),drop=$('#drop');
+function showImg(f){if(!f||!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f);drop.innerHTML='';const im=new Image();im.src=u;im.alt='Hall photo';drop.append(im,ph)}
+ph.onchange=()=>showImg(ph.files[0]);
+drop.addEventListener('dragover',e=>e.preventDefault());drop.addEventListener('drop',e=>{e.preventDefault();showImg(e.dataTransfer.files[0])});
+
+// timer
+let total=60,left=60,tick=null;const arc=$('#tArc');
+const fmt=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
+function drawT(){$('#tTxt').textContent=fmt(left);arc.style.strokeDashoffset=283*(1-left/total);$('#tGo').textContent=tick?'Pause':(left<total&&left>0?'Resume':'Start')}
+$('#tGo').onclick=()=>{if(tick){clearInterval(tick);tick=null}else{if(left<=0)left=total;tick=setInterval(()=>{left--;if(left<=0){left=0;clearInterval(tick);tick=null}drawT()},1000)}drawT()};
+$('#tReset').onclick=()=>{clearInterval(tick);tick=null;left=total;drawT()};
+$$('[data-min]').forEach(b=>b.onclick=()=>{clearInterval(tick);tick=null;total=left=60*b.dataset.min;drawT()});drawT();
+
+// deck navigation
+const deck=$('#deck'),slides=$$('.slide');let cur=0;
+slides.forEach(s=>{if(s.querySelector('.step'))s.insertAdjacentHTML('beforeend','<div class="hint">Press → or Next to reveal</div>')});
+function stepsOf(i){return [...slides[i].querySelectorAll('.step')]}
+function go(i,showAll){i=Math.max(0,Math.min(slides.length-1,i));if(showAll)stepsOf(i).forEach(s=>s.classList.add('on'));slides[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'});setCur(i)}
+function setCur(i){cur=i;$('#count').textContent=`${i+1} / ${slides.length}`;$('#prog').style.width=`${(i+1)/slides.length*100}%`;
+ const sec=+slides[i].dataset.sec;$$('#secs button').forEach((b,j)=>b.classList.toggle('on',j===sec&&i>1));
+ const h=slides[i].querySelector('.hint');if(h)h.style.display=stepsOf(i).every(s=>s.classList.contains('on'))?'none':'';
+ if(location.hash.slice(1)!==slides[i].id)history.replaceState(null,'','#'+slides[i].id);if(LIVE.on&&LIVE.push)LIVE.push(slides[i].id)}
+function next(){const hid=stepsOf(cur).find(s=>!s.classList.contains('on'));if(hid){hid.classList.add('on');setCur(cur)}else go(cur+1)}
+function prev(){go(cur-1,true)}
+$('#next').onclick=next;$('#prev').onclick=prev;
+document.addEventListener('keydown',e=>{if(e.target.closest('input,[contenteditable]'))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}});
+let st;deck.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){stepsOf(i).forEach(s=>s.classList.add('on'));setCur(i)}},120)});
+$('#fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+function fromHash(){const i=slides.findIndex(s=>s.id===location.hash.slice(1));if(i>=0){stepsOf(i).forEach(s=>s.classList.add('on'));slides[i].scrollIntoView({inline:'start',block:'nearest'});setCur(i)}else setCur(0)}
+window.addEventListener('hashchange',fromHash);fromHash();
+
+// ---------- live mode: Supabase ----------
+const CFG=window.PCL_CONFIG||{},SID=CFG.SESSION_ID||'pcl-session';
+const joinURL=CFG.JOIN_URL||new URL('join.html',location.href).href;
+$('#joinUrl').textContent=joinURL.replace(/^https?:\/\//,'');
+try{new QRCode($('#qr'),{text:joinURL,width:600,height:600,colorDark:'#29338E',colorLight:'#ffffff'})}catch(e){$('#qr').textContent='QR code unavailable'}
+const toast=(t,ms=4500)=>{const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,ms)};
+const sb=(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+$('#loginBtn').onclick=async()=>{if(!sb){toast('Add your Supabase URL and key to config.js to go live.');return}
+ if(LIVE.on){await sb.auth.signOut();location.reload();return}$('#modal').hidden=false;$('#lEmail').focus()};
+$('#lCancel').onclick=()=>$('#modal').hidden=true;
+$('#lForm').onsubmit=async e=>{e.preventDefault();$('#lMsg').textContent='Signing in…';
+ const{error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});
+ if(error){$('#lMsg').textContent=error.message;return}$('#modal').hidden=true;$('#lMsg').textContent='';startLive()};
+let rt,lastPush='',pt;
+const schedule=()=>{clearTimeout(rt);rt=setTimeout(refresh,300)};
+LIVE.push=id=>{if(id===lastPush)return;clearTimeout(pt);pt=setTimeout(async()=>{const{error}=await sb.from('session_state').upsert({session_id:SID,slide:id,updated_at:new Date().toISOString()});if(!error)lastPush=id},250)};
+async function startLive(){
+ if(!sb)return;
+ const{data:{session}}=await sb.auth.getSession();if(!session)return;
+ const{data:adm,error}=await sb.rpc('is_admin');
+ if(error||!adm){toast('Signed in, but this account is not a presenter. Add its email to the admins table in Supabase.',7000);return}
+ LIVE.on=true;document.body.classList.add('live');
+ $('#loginBtn').textContent='● Live · sign out';$('#attBtn').hidden=false;$('#wordForm').hidden=true;$('#hMinus').hidden=true;$('#hPlus').hidden=true;
+ LIVE.push(slides[cur].id);await refresh();
+ sb.channel('pcl-live').on('postgres_changes',{event:'*',schema:'public',table:'responses'},schedule)
+  .on('postgres_changes',{event:'*',schema:'public',table:'attendance'},schedule).subscribe();
+ setInterval(refresh,6000);toast('Live mode on: answers from phones appear on the slides.');
+}
+async function refresh(){
+ const[r,a]=await Promise.all([sb.from('responses').select('activity,value').eq('session_id',SID),
+  sb.from('attendance').select('full_name,email,joined_at').eq('session_id',SID).order('joined_at',{ascending:true})]);
+ if(r.error||a.error)return;
+ const counts={};Object.keys(POLLS).forEach(k=>counts[k]=POLLS[k].map(()=>0));
+ const w={};let yes=0,full=0;
+ for(const x of r.data){const v=String(x.value);
+  if(counts[x.activity]){const i=parseInt(v,10);if(i>=0&&i<counts[x.activity].length)counts[x.activity][i]++}
+  else if(x.activity==='why'){const t=v.trim().toLowerCase().slice(0,24);if(t)w[t]=(w[t]||0)+1}
+  else if(x.activity==='hands'&&v==='yes')yes++;
+  else if(x.activity==='mission'){try{if(JSON.parse(v).length===4)full++}catch(e){}}}
+ LIVE.counts=counts;LIVE.words=w;LIVE.hands=yes;LIVE.att=a.data;
+ Object.keys(POLLS).forEach(drawPoll);drawCloud();hN.textContent=yes;
+ const n=a.data.length;$('#mLive').textContent=`${full} of ${n} attendee${n===1?'':'s'} have collected all four`;
+ $('#attN').textContent=n;$('#attN2').textContent=n;$('#joinN').textContent=n;
+ $('#joinNames').innerHTML=a.data.slice(-14).reverse().map(p=>`<span>${esc(p.full_name||'Guest')}</span>`).join('');
+ $('#attList').innerHTML=a.data.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.full_name||'')}</td><td>${esc(p.email||'')}</td><td>${esc(new Date(p.joined_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</td></tr>`).join('');
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-lreset]');if(!b||!LIVE.on)return;
+ b.textContent='Clearing…';await sb.from('responses').delete().eq('session_id',SID).eq('activity',b.dataset.lreset);refresh()});
+$('#attBtn').onclick=()=>$('#att').hidden=false;$('#attClose').onclick=()=>$('#att').hidden=true;
+$('#attCsv').onclick=()=>{const rows=[['#','Name','Email','Joined at']].concat(LIVE.att.map((p,i)=>[i+1,p.full_name,p.email,new Date(p.joined_at).toLocaleString()]));
+ const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`attendance-${SID}.csv`;document.body.append(a);a.click();a.remove()};
+if(sb)startLive();
+}
+</script>
+</body>
+</html>
