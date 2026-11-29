@@ -22,8 +22,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 input{width:100%;height:52px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;padding:0 14px;margin-top:12px}
 .btn{width:100%;height:54px;border-radius:10px;background:var(--orange);color:#fff;font-weight:700;margin-top:14px;font-size:17px}
 .btn.ghost{background:var(--card);color:var(--ink)}.btn.g{background:#fff;color:#1d2257;border:2px solid var(--line)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);padding:5px;border-radius:12px;margin-top:18px}
-.tabs button{height:44px;border-radius:9px;background:none;font-weight:700}.tabs button.on{background:var(--bg);color:var(--orange)}
 .msg{color:var(--orange);min-height:1.5em;margin:10px 0 0;font-weight:600}
 .me{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:12px 14px}
 .me .dot{width:12px;height:12px;background:#1f9d55;border-radius:50%;flex:none}
@@ -55,21 +53,20 @@ input{width:100%;height:52px;border-radius:10px;border:2px solid var(--line);bac
 <header class="top"><div class="logo"><img src="logo.png" alt="University of Technology and Applied Sciences"></div><b>Peer Collaborative Learning</b></header>
 <main class="main">
  <section id="vAuth" hidden>
-  <h1 style="font-size:30px">Welcome! Sign in to take part</h1>
-  <p class="muted" style="margin:8px 0 0">Signing in records your attendance for this session.</p>
-  <div class="tabs"><button id="tUp" class="on" type="button">Create account</button><button id="tIn" type="button">Sign in</button></div>
+  <h1 style="font-size:30px">Welcome! Check in to take part</h1>
+  <p class="muted" style="margin:8px 0 0">Enter your name and email to record your attendance.</p>
   <form id="fAuth">
-   <input id="aName" placeholder="Full name" autocomplete="name" maxlength="80">
-   <input id="aEmail" type="email" placeholder="Email" autocomplete="email" required>
-   <input id="aPass" type="password" placeholder="Password (at least 6 characters)" autocomplete="new-password" minlength="6" required>
-   <button class="btn" id="aGo" type="submit">Create account &amp; check in</button>
+   <label class="muted" for="aName" style="display:block;margin-top:18px">Full name</label>
+   <input id="aName" autocomplete="name" maxlength="80" required style="margin-top:6px">
+   <label class="muted" for="aEmail" style="display:block;margin-top:12px">Email</label>
+   <input id="aEmail" type="email" autocomplete="email" maxlength="120" required style="margin-top:6px">
+   <button class="btn" id="aGo" type="submit">Check in</button>
   </form>
-  <button class="btn g" id="aGoogle" type="button" hidden>Continue with Google</button>
   <p class="msg" id="aMsg"></p>
  </section>
 
  <section id="vApp" hidden>
-  <div class="me"><span class="dot"></span><span>Checked in as <b id="meName"></b></span><button id="out" type="button">Sign out</button></div>
+  <div class="me"><span class="dot"></span><span>Checked in as <b id="meName"></b></span><button id="out" type="button">Not you?</button></div>
   <div id="act"></div>
  </section>
 
@@ -114,19 +111,16 @@ const ACT={
 
 if(!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)){$('#vOff').hidden=false}else{
 const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
-let user=null,mine={},slide='welcome',up=true,started=false;
+let user=null,mine={},slide='welcome',started=false;
 
-// auth view
-const setMode=u=>{up=u;$('#tUp').classList.toggle('on',u);$('#tIn').classList.toggle('on',!u);$('#aName').hidden=!u;$('#aName').required=u;
- $('#aGo').textContent=u?'Create account & check in':'Sign in & check in';$('#aPass').autocomplete=u?'new-password':'current-password';$('#aMsg').textContent=''};
-$('#tUp').onclick=()=>setMode(true);$('#tIn').onclick=()=>setMode(false);setMode(true);
-if(CFG.GOOGLE_SIGNIN){$('#aGoogle').hidden=false;$('#aGoogle').onclick=()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}})}
-$('#fAuth').onsubmit=async e=>{e.preventDefault();const email=$('#aEmail').value.trim(),password=$('#aPass').value;$('#aMsg').textContent='Please wait…';
- let r;
- if(up){r=await sb.auth.signUp({email,password,options:{data:{full_name:$('#aName').value.trim()},emailRedirectTo:location.href}});
-  if(!r.error&&!r.data.session){$('#aMsg').textContent='Check your email to confirm your account, then come back and sign in.';setMode(false);return}}
- else r=await sb.auth.signInWithPassword({email,password});
- if(r.error){$('#aMsg').textContent=r.error.message;return}
+// check-in: name + email only (Supabase anonymous sign-in, no password)
+$('#fAuth').onsubmit=async e=>{e.preventDefault();
+ const full_name=$('#aName').value.trim().replace(/\s+/g,' '),contact_email=$('#aEmail').value.trim().toLowerCase();
+ if(!full_name||!contact_email)return;
+ $('#aGo').disabled=true;$('#aMsg').textContent='Checking you in…';
+ const r=await sb.auth.signInAnonymously({options:{data:{full_name,contact_email}}});
+ $('#aGo').disabled=false;
+ if(r.error){$('#aMsg').textContent=/rate|limit/i.test(r.error.message)?'Too many check-ins right now, please try again in a minute.':r.error.message;return}
  $('#aMsg').textContent='';boot()};
 $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 
@@ -134,9 +128,10 @@ async function boot(){
  const{data:{session}}=await sb.auth.getSession();
  if(!session){$('#vAuth').hidden=false;$('#vApp').hidden=true;return}
  if(started)return;started=true;
- user=session.user;const name=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||user.email.split('@')[0];
+ user=session.user;const md=user.user_metadata||{},email=md.contact_email||user.email||'';
+ const name=md.full_name||md.name||(email?email.split('@')[0]:'Guest');
  $('#meName').textContent=name;$('#vAuth').hidden=true;$('#vApp').hidden=false;
- await sb.from('attendance').upsert({session_id:SID,user_id:user.id,full_name:name,email:user.email,last_seen:new Date().toISOString()},{onConflict:'session_id,user_id',ignoreDuplicates:false});
+ await sb.from('attendance').upsert({session_id:SID,user_id:user.id,full_name:name,email,last_seen:new Date().toISOString()},{onConflict:'session_id,user_id',ignoreDuplicates:false});
  const r=await sb.from('responses').select('activity,value').eq('session_id',SID).eq('user_id',user.id);
  (r.data||[]).forEach(x=>mine[x.activity]=x.value);
  await follow();

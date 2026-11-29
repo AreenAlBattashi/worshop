@@ -1,6 +1,6 @@
 # Peer Collaborative Learning — live session site
 
-Big-screen interactive presentation + phone page where attendees sign in (attendance is recorded), answer polls and send words, and the results appear live on the slides.
+Big-screen interactive presentation + phone page where attendees check in with just their name and email — no password (attendance is recorded), answer polls and send words, and the results appear live on the slides.
 
 | File | What it is |
 |---|---|
@@ -18,13 +18,15 @@ Big-screen interactive presentation + phone page where attendees sign in (attend
 1. Create a free project at **supabase.com**.
 2. Open `supabase/schema.sql`, change `presenter@example.com` on the last lines to **your** email (add more lines for other presenters).
 3. In Supabase go to **SQL Editor → New query**, paste the whole file and click **Run**.
-4. **Authentication → Sign In / Providers → Email**: turn **off** “Confirm email”.
-   *Recommended for a live event: Supabase's built-in email sender only allows a few emails per hour, so confirmation emails would block people from joining.*
-5. **Authentication → Users → Add user → Create new user**: create the presenter account with the same email you put in `admins` (tick *Auto confirm*).
-6. **Project Settings → API**: copy the **Project URL** and the **anon / publishable** key into `config.js`.
+4. **Authentication → Sign In / Providers**: turn **on** “Allow anonymous sign-ins” and click **Save**.
+   This is what lets attendees check in with only their name and email (no password, no confirmation email).
+5. **Authentication → Rate Limits**: raise **“Anonymous sign-ins”** (default 30 per hour per IP) to e.g. **300**, and save.
+   *Important: everyone on the venue Wi-Fi shares one IP address, so the default would stop people after the 30th check-in.*
+6. **Authentication → Users → Add user → Create new user**: create the presenter account with the same email you put in `admins` (tick *Auto confirm*).
+7. **Project Settings → API**: copy the **Project URL** and the **anon / publishable** key into `config.js`.
    Never put the `service_role` / secret key in any file.
 
-Optional — Google sign-in: enable the Google provider in **Authentication → Sign In / Providers**, then set `GOOGLE_SIGNIN: true` in `config.js`.
+The presenter account (step 6) is the only one with a password: it is what lets you drive the slides and see the attendance list.
 
 ## 2. Deploy on Vercel
 
@@ -37,7 +39,7 @@ Then in Supabase **Authentication → URL Configuration** set **Site URL** to yo
 ## 3. On the day
 
 1. Open your Vercel URL on the big-screen laptop, press **Presenter sign in** (top bar) and sign in with the presenter account. The button turns green: **● Live**.
-2. Slide 2 shows the **QR code** and link. Attendees scan, create an account (name, email, password) and are checked in. Names appear on the slide as they join.
+2. Slide 2 shows the **QR code** and link. Attendees scan, type their **name and email**, tap **Check in** — done. Names appear on the slide as they join. (Their phone remembers them; “Not you?” lets someone else check in on the same phone.)
 3. Present normally (arrow keys / Next). Phones follow your slide:
    - Quick Question, Which finding resonates, Feedback poll (A–D), Which stage do we skip → **polls**
    - Think About a Colleague → **Yes / Not yet** (count shown on the slide)
@@ -49,7 +51,7 @@ Then in Supabase **Authentication → URL Configuration** set **Site URL** to yo
 
 ## Running it again
 
-Change `SESSION_ID` in `config.js` (e.g. `pcl-spring27`) and redeploy: answers and attendance start fresh, old sessions stay in the database. Attendees can reuse their accounts.
+Change `SESSION_ID` in `config.js` (e.g. `pcl-spring27`) and redeploy: answers and attendance start fresh, old sessions stay in the database. Attendees simply check in again.
 
 ## Without Supabase
 
@@ -57,4 +59,4 @@ If `config.js` is empty the presentation still works on its own (local votes, wo
 
 ## Privacy
 
-Only presenters (emails in the `admins` table) can see everyone's answers and the attendance list. Each attendee can only see and change their own answers.
+Only presenters (emails in the `admins` table) can see everyone's answers and the attendance list. Each attendee can only see and change their own answers. Emails are not verified (no confirmation email is sent), so the list records what people typed.
