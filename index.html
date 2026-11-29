@@ -559,13 +559,17 @@ const joinURL=CFG.JOIN_URL||new URL('join.html',location.href).href;
 $('#joinUrl').textContent=joinURL.replace(/^https?:\/\//,'');
 try{new QRCode($('#qr'),{text:joinURL,width:600,height:600,colorDark:'#29338E',colorLight:'#ffffff'})}catch(e){$('#qr').textContent='QR code unavailable'}
 const toast=(t,ms=4500)=>{const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,ms)};
-const sb=(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+const cleanUrl=u=>String(u||'').trim().replace(/\/+$/,'').replace(/\/(rest|auth|realtime)\/v1.*$/i,'');
+const dashMatch=String(CFG.SUPABASE_URL||'').match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+const SB_URL=dashMatch?`https://${dashMatch[1]}.supabase.co`:cleanUrl(CFG.SUPABASE_URL),SB_KEY=String(CFG.SUPABASE_ANON_KEY||'').replace(/\s+/g,'');
+const cfgHint=m=>/expected pattern|JSON|Unexpected token|Failed to fetch|Load failed|NetworkError/i.test(String(m))?'Cannot reach Supabase. Check SUPABASE_URL (should look like https://abcd.supabase.co) and SUPABASE_ANON_KEY in config.js.':String(m);
+const sb=(SB_URL&&SB_KEY&&window.supabase)?window.supabase.createClient(SB_URL,SB_KEY):null;
 $('#loginBtn').onclick=async()=>{if(!sb){toast('Add your Supabase URL and key to config.js to go live.');return}
  if(LIVE.on){await sb.auth.signOut();location.reload();return}$('#modal').hidden=false;$('#lEmail').focus()};
 $('#lCancel').onclick=()=>$('#modal').hidden=true;
 $('#lForm').onsubmit=async e=>{e.preventDefault();$('#lMsg').textContent='Signing in…';
- const{error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value});
- if(error){$('#lMsg').textContent=error.message;return}$('#modal').hidden=true;$('#lMsg').textContent='';startLive()};
+ let error;try{({error}=await sb.auth.signInWithPassword({email:$('#lEmail').value.trim(),password:$('#lPass').value}))}catch(err){error=err}
+ if(error){$('#lMsg').textContent=cfgHint(error.message);return}$('#modal').hidden=true;$('#lMsg').textContent='';startLive()};
 let rt,lastPush='',pt;
 const schedule=()=>{clearTimeout(rt);rt=setTimeout(refresh,300)};
 LIVE.push=id=>{if(id===lastPush)return;clearTimeout(pt);pt=setTimeout(async()=>{const{error}=await sb.from('session_state').upsert({session_id:SID,slide:id,updated_at:new Date().toISOString()});if(!error)lastPush=id},250)};

@@ -109,8 +109,12 @@ const ACT={
  'final-thought':{t:'A Final Thought',d:'Sometimes, it begins with a simple conversation between colleagues.'},
  'thank-you':{t:'Thank you for joining!',d:'Open Doors. Shared Learning. Collective Growth.'}};
 
-if(!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)){$('#vOff').hidden=false}else{
-const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+const cleanUrl=u=>String(u||'').trim().replace(/\/+$/,'').replace(/\/(rest|auth|realtime)\/v1.*$/i,'');
+const dashMatch=String(CFG.SUPABASE_URL||'').match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
+const SB_URL=dashMatch?`https://${dashMatch[1]}.supabase.co`:cleanUrl(CFG.SUPABASE_URL),SB_KEY=String(CFG.SUPABASE_ANON_KEY||'').replace(/\s+/g,'');
+const cfgHint=m=>/expected pattern|JSON|Unexpected token|Failed to fetch|Load failed|NetworkError/i.test(String(m))?'Cannot reach Supabase. Check SUPABASE_URL (should look like https://abcd.supabase.co) and SUPABASE_ANON_KEY in config.js.':String(m);
+if(!(SB_URL&&SB_KEY&&window.supabase)){$('#vOff').hidden=false}else{
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
 let user=null,mine={},slide='welcome',started=false;
 
 // check-in: name + email only (Supabase anonymous sign-in, no password)
@@ -118,9 +122,9 @@ $('#fAuth').onsubmit=async e=>{e.preventDefault();
  const full_name=$('#aName').value.trim().replace(/\s+/g,' '),contact_email=$('#aEmail').value.trim().toLowerCase();
  if(!full_name||!contact_email)return;
  $('#aGo').disabled=true;$('#aMsg').textContent='Checking you in…';
- const r=await sb.auth.signInAnonymously({options:{data:{full_name,contact_email}}});
+ let r;try{r=await sb.auth.signInAnonymously({options:{data:{full_name,contact_email}}})}catch(err){r={error:err}}
  $('#aGo').disabled=false;
- if(r.error){$('#aMsg').textContent=/rate|limit/i.test(r.error.message)?'Too many check-ins right now, please try again in a minute.':r.error.message;return}
+ if(r.error){$('#aMsg').textContent=/rate|limit/i.test(r.error.message)?'Too many check-ins right now, please try again in a minute.':cfgHint(r.error.message);return}
  $('#aMsg').textContent='';boot()};
 $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 
