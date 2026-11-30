@@ -121,8 +121,16 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 .check .box{width:46px;height:46px;border:3px solid var(--blue);display:grid;place-items:center;flex:none;color:#fff;font-size:24px}
 .check.done .box{background:var(--blue)}
 .check .num{font-size:14px;color:var(--orange);font-weight:700;font-family:"Nunito Sans",sans-serif}
-.drop{border:3px dashed var(--line);border-radius:4px;display:grid;place-items:center;text-align:center;color:var(--soft);min-height:360px;cursor:pointer;overflow:hidden;background:var(--card);padding:0}
-.drop img{width:100%;height:100%;object-fit:cover;display:block}
+.hall{background:var(--card);border-radius:4px;padding:clamp(18px,2.4vw,30px);display:grid;gap:16px}
+.stage{background:var(--navy);color:#fff;text-align:center;font:700 15px Outfit,sans-serif;padding:10px;border-radius:3px}
+.seats{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(5px,.7vw,9px)}
+.seats i{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.seats i.me{background:var(--orange);animation:pulse 2.4s ease-in-out infinite}
+.seats i.near{background:var(--amber);opacity:.55}
+@keyframes pulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.seats i.me{animation:none}}
+.hall-key{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--soft);font-size:15px}
+.hall-key b{width:16px;height:16px;background:var(--orange);display:inline-block;flex:none}
 .hands{display:flex;align-items:center;gap:14px;margin-top:22px}
 .hands button{width:52px;height:52px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;font-size:26px;font-weight:700}
 .hands .num{font-size:56px}
@@ -220,7 +228,11 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
     <p class="step quote" style="margin:0;color:var(--orange)">Reflecting.</p>
    </div>
   </div>
-  <label class="drop" id="drop"><input type="file" accept="image/*" hidden id="photo"><span id="dropTxt"><span class="ic c0" style="margin:0 auto 10px" data-i="camera"></span>Click or drop a photo of the hall or audience</span></label>
+  <div class="hall" aria-label="Map of the hall with the left corner highlighted">
+   <div class="stage">Stage</div>
+   <div class="seats" id="seats"></div>
+   <div class="hall-key"><b></b>Left corner of this hall</div>
+  </div>
  </div>
 </section>
 
@@ -522,11 +534,8 @@ function drawCloud(){const e=Object.entries(LIVE.on?LIVE.words:words),mx=Math.ma
 $('#wordForm').onsubmit=e=>{e.preventDefault();const w=$('#wordIn').value.trim().toLowerCase();if(w){words[w]=(words[w]||0)+1;store.set('words',words);drawCloud()}$('#wordIn').value=''};
 $('#wordClear').onclick=()=>{words={};store.set('words',words);drawCloud()};drawCloud();
 
-// photo
-const ph=$('#photo'),drop=$('#drop');
-function showImg(f){if(!f||!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f);drop.innerHTML='';const im=new Image();im.src=u;im.alt='Hall photo';drop.append(im,ph)}
-ph.onchange=()=>showImg(ph.files[0]);
-drop.addEventListener('dragover',e=>e.preventDefault());drop.addEventListener('drop',e=>{e.preventDefault();showImg(e.dataTransfer.files[0])});
+// hall map: 10 x 6 seats, back-left corner highlighted
+$('#seats').innerHTML=Array.from({length:60},(_,i)=>{const c=i%10,r=i/10|0;const me=c<2&&r>3,near=!me&&c<3&&r>2;return `<i class="${me?'me':near?'near':''}"></i>`}).join('');
 
 // timer
 let total=60,left=60,tick=null;const arc=$('#tArc');
