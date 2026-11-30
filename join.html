@@ -116,7 +116,9 @@ const SB_URL=dashMatch?`https://${dashMatch[1]}.supabase.co`:cleanUrl(CFG.SUPABA
 const cfgHint=m=>/expected pattern|JSON|Unexpected token|Failed to fetch|Load failed|NetworkError/i.test(String(m))?'Cannot reach Supabase. Check SUPABASE_URL (should look like https://abcd.supabase.co) and SUPABASE_ANON_KEY in config.js.':String(m);
 if(!(SB_URL&&SB_KEY&&window.supabase)){$('#vOff').hidden=false}else{
 const sb=window.supabase.createClient(SB_URL,SB_KEY);
-let user=null,mine={},slide='welcome',started=false;
+let user=null,mine={},slide='welcome',started=false,fresh=false;
+const kickedMsg=(()=>{try{const m=sessionStorage.getItem('pcl-kicked');sessionStorage.removeItem('pcl-kicked');return m}catch(e){return null}})();
+if(kickedMsg)$('#aMsg').textContent=kickedMsg;
 
 // check-in: name + email only (Supabase anonymous sign-in, no password)
 $('#fAuth').onsubmit=async e=>{e.preventDefault();
@@ -126,7 +128,7 @@ $('#fAuth').onsubmit=async e=>{e.preventDefault();
  let r;try{r=await sb.auth.signInAnonymously({options:{data:{full_name,contact_email}}})}catch(err){r={error:err}}
  $('#aGo').disabled=false;
  if(r.error){$('#aMsg').textContent=/rate|limit/i.test(r.error.message)?'Too many check-ins right now, please try again in a minute.':cfgHint(r.error.message);return}
- $('#aMsg').textContent='';boot()};
+ $('#aMsg').textContent='';fresh=true;boot()};
 $('#out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 
 async function boot(){
@@ -136,14 +138,23 @@ async function boot(){
  user=session.user;const md=user.user_metadata||{},email=md.contact_email||user.email||'';
  const name=md.full_name||md.name||(email?email.split('@')[0]:'Guest');
  $('#meName').textContent=name;$('#vAuth').hidden=true;$('#vApp').hidden=false;
- await sb.from('attendance').upsert({session_id:SID,user_id:user.id,full_name:name,email,last_seen:new Date().toISOString()},{onConflict:'session_id,user_id',ignoreDuplicates:false});
+ if(fresh){await sb.from('attendance').upsert({session_id:SID,user_id:user.id,full_name:name,email,last_seen:new Date().toISOString()},{onConflict:'session_id,user_id',ignoreDuplicates:false})}
+ else if(!(await stillIn()))return;
+ else await sb.from('attendance').update({last_seen:new Date().toISOString()}).eq('session_id',SID).eq('user_id',user.id);
  const r=await sb.from('responses').select('activity,value').eq('session_id',SID).eq('user_id',user.id);
  (r.data||[]).forEach(x=>mine[x.activity]=x.value);
  await follow();
  sb.channel('pcl-follow').on('postgres_changes',{event:'*',schema:'public',table:'session_state',filter:`session_id=eq.${SID}`},p=>{if(p.new&&p.new.slide)show(p.new.slide)}).subscribe();
  setInterval(follow,5000);
 }
-async function follow(){const{data}=await sb.from('session_state').select('slide').eq('session_id',SID).maybeSingle();show(data?data.slide:'welcome')}
+// signed out or removed by the presenter -> back to the check-in screen
+async function stillIn(){const{data,error}=await sb.from('attendance').select('signed_out_at').eq('session_id',SID).eq('user_id',user.id).maybeSingle();
+ if(error)return true;
+ if(!data||data.signed_out_at){try{sessionStorage.setItem('pcl-kicked','You were signed out by the presenter. Check in again if you need to.')}catch(e){}
+  await sb.auth.signOut();location.reload();return false}
+ return true}
+let ticks=0;
+async function follow(){if(++ticks%2===0&&!(await stillIn()))return;const{data}=await sb.from('session_state').select('slide').eq('session_id',SID).maybeSingle();show(data?data.slide:'welcome')}
 function show(id){if(id===slide&&$('#act').childElementCount)return;slide=id;render()}
 async function save(activity,value){mine[activity]=value;render();
  const{error}=await sb.from('responses').upsert({session_id:SID,activity,user_id:user.id,value,updated_at:new Date().toISOString()},{onConflict:'session_id,activity,user_id'});

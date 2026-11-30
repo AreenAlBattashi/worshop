@@ -147,6 +147,9 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 .sheet input{width:100%;height:50px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px;padding:0 14px;margin-top:12px}
 .sheet table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
 .sheet td,.sheet th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+.sheet td.act{white-space:nowrap;text-align:right}.sheet td.act button{height:36px;padding:0 10px;border-radius:8px;background:var(--card);font-weight:700;font-size:13px;margin-left:6px}
+.sheet td.act button.rm{color:#c0392b}.st-in{color:#1f9d55;font-weight:700}.st-out{color:var(--soft)}
+.sheet tr.out td{opacity:.6}.sheet tr.out td.act{opacity:1}
 .qrbox{background:#fff;padding:22px;border-radius:12px;justify-self:center;box-shadow:0 0 0 8px var(--orange)}
 #qr img,#qr canvas{display:block;width:min(300px,60vw)!important;height:auto!important}
 .url{font:700 clamp(18px,1.8vw,24px) Outfit,sans-serif;color:var(--blue);margin:18px 0;overflow-wrap:anywhere}
@@ -435,8 +438,8 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 <div class="modal" id="modal" hidden><form class="sheet" id="lForm"><h3>Presenter sign in</h3><p style="color:var(--soft);margin:6px 0 0">Use an account listed as a presenter in Supabase.</p>
  <input id="lEmail" type="email" placeholder="Email" autocomplete="email" required><input id="lPass" type="password" placeholder="Password" autocomplete="current-password" required>
  <p id="lMsg" style="color:var(--orange);min-height:1.5em;margin:10px 0"></p><div class="ptools" style="margin:0"><button class="btn" type="submit">Sign in</button><button class="btn ghost" type="button" id="lCancel">Cancel</button></div></form></div>
-<div class="modal" id="att" hidden><div class="sheet wide"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin-right:auto">Attendance · <span id="attN2">0</span></h3><button class="btn" id="attCsv">Download CSV</button><button class="btn ghost" id="attClose">Close</button></div>
- <table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Joined</th></tr></thead><tbody id="attList"></tbody></table></div></div>
+<div class="modal" id="att" hidden><div class="sheet wide"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin-right:auto">Attendance · <span id="attN2">0</span></h3><button class="btn ghost" id="attOutAll">Log out everyone</button><button class="btn" id="attCsv">Download CSV</button><button class="btn ghost" id="attClose">Close</button></div>
+ <table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody id="attList"></tbody></table></div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="nav"><button class="icon-btn" id="prev" aria-label="Previous">←</button><span class="count" id="count">1 / 22</span><button class="icon-btn" id="next" aria-label="Next">→</button></div>
 
@@ -597,7 +600,7 @@ async function startLive(){
 }
 async function refresh(){
  const[r,a]=await Promise.all([sb.from('responses').select('activity,value').eq('session_id',SID),
-  sb.from('attendance').select('full_name,email,joined_at').eq('session_id',SID).order('joined_at',{ascending:true})]);
+  sb.from('attendance').select('user_id,full_name,email,joined_at,signed_out_at').eq('session_id',SID).order('joined_at',{ascending:true})]);
  if(r.error||a.error)return;
  const counts={};Object.keys(POLLS).forEach(k=>counts[k]=POLLS[k].map(()=>0));
  const w={};let yes=0,full=0;
@@ -608,15 +611,28 @@ async function refresh(){
   else if(x.activity==='mission'){try{if(JSON.parse(v).length===4)full++}catch(e){}}}
  LIVE.counts=counts;LIVE.words=w;LIVE.hands=yes;LIVE.att=a.data;
  Object.keys(POLLS).forEach(drawPoll);drawCloud();hN.textContent=yes;
- const n=a.data.length;$('#mLive').textContent=`${full} of ${n} attendee${n===1?'':'s'} have collected all four`;
- $('#attN').textContent=n;$('#attN2').textContent=n;$('#joinN').textContent=n;
- $('#joinNames').innerHTML=a.data.slice(-14).reverse().map(p=>`<span>${esc(p.full_name||'Guest')}</span>`).join('');
- $('#attList').innerHTML=a.data.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.full_name||'')}</td><td>${esc(p.email||'')}</td><td>${esc(new Date(p.joined_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</td></tr>`).join('');
+ const n=a.data.filter(p=>!p.signed_out_at).length;$('#mLive').textContent=`${full} of ${n} attendee${n===1?'':'s'} have collected all four`;
+ $('#attN').textContent=n;$('#attN2').textContent=`${n} in${a.data.length>n?` · ${a.data.length-n} logged out`:''}`;$('#joinN').textContent=n;
+ $('#joinNames').innerHTML=a.data.filter(p=>!p.signed_out_at).slice(-14).reverse().map(p=>`<span>${esc(p.full_name||'Guest')}</span>`).join('');
+ const tm=d=>esc(new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+ $('#attList').innerHTML=a.data.length?a.data.map((p,i)=>`<tr class="${p.signed_out_at?'out':''}"><td>${i+1}</td><td>${esc(p.full_name||'')}</td><td>${esc(p.email||'')}</td><td>${tm(p.joined_at)}</td><td>${p.signed_out_at?`<span class="st-out">Logged out ${tm(p.signed_out_at)}</span>`:'<span class="st-in">● In</span>'}</td><td class="act">${p.signed_out_at?'':`<button data-out="${esc(p.user_id)}">Log out</button>`}<button class="rm" data-rm="${esc(p.user_id)}" data-name="${esc(p.full_name||'')}">Remove</button></td></tr>`).join(''):'<tr><td colspan="6" style="color:var(--soft)">No one has checked in yet.</td></tr>';
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lreset]');if(!b||!LIVE.on)return;
  b.textContent='Clearing…';await sb.from('responses').delete().eq('session_id',SID).eq('activity',b.dataset.lreset);refresh()});
+// log out / remove attendees
+$('#attList').addEventListener('click',async e=>{const o=e.target.closest('[data-out]'),r=e.target.closest('[data-rm]');
+ if(o){o.disabled=true;o.textContent='…';const{error}=await sb.from('attendance').update({signed_out_at:new Date().toISOString()}).eq('session_id',SID).eq('user_id',o.dataset.out);
+  if(error)toast('Could not log out: '+error.message);refresh()}
+ if(r){if(!confirm(`Remove ${r.dataset.name||'this person'} from the attendance list and delete their answers?`))return;r.disabled=true;
+  const uid=r.dataset.rm;const e1=(await sb.from('responses').delete().eq('session_id',SID).eq('user_id',uid)).error;
+  const e2=(await sb.from('attendance').delete().eq('session_id',SID).eq('user_id',uid)).error;
+  if(e1||e2)toast('Could not remove: '+(e1||e2).message);refresh()}});
+$('#attOutAll').onclick=async()=>{const n=LIVE.att.filter(p=>!p.signed_out_at).length;if(!n){toast('No one is signed in.');return}
+ if(!confirm(`Log out all ${n} people? They stay on the attendance list; their phones go back to the check-in screen.`))return;
+ const{error}=await sb.from('attendance').update({signed_out_at:new Date().toISOString()}).eq('session_id',SID).is('signed_out_at',null);
+ if(error)toast('Could not log out: '+error.message);else toast(`Logged out ${n} people.`);refresh()};
 $('#attBtn').onclick=()=>$('#att').hidden=false;$('#attClose').onclick=()=>$('#att').hidden=true;
-$('#attCsv').onclick=()=>{const rows=[['#','Name','Email','Joined at']].concat(LIVE.att.map((p,i)=>[i+1,p.full_name,p.email,new Date(p.joined_at).toLocaleString()]));
+$('#attCsv').onclick=()=>{const rows=[['#','Name','Email','Joined at','Logged out at']].concat(LIVE.att.map((p,i)=>[i+1,p.full_name,p.email,new Date(p.joined_at).toLocaleString(),p.signed_out_at?new Date(p.signed_out_at).toLocaleString():'']));
  const csv=rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download=`attendance-${SID}.csv`;document.body.append(a);a.click();a.remove()};
 if(sb)startLive();
