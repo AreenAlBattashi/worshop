@@ -124,6 +124,44 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 .maybe{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .maybe li{display:flex;align-items:center;gap:14px;font-size:clamp(17px,1.5vw,20px);color:var(--ink)}
 .maybe .ic{width:40px;height:40px}.maybe .ic svg{width:20px;height:20px}
+.ladpause{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;align-items:end;margin-top:22px}
+.ladpause .ladder{margin-top:0;height:410px}
+.pausebox{display:flex;flex-direction:column;gap:12px;padding:22px}
+.pausebox .kick{display:flex;align-items:center;gap:10px}.pausebox .kick::before{display:none}.pausebox .ic svg{width:20px;height:20px}
+.pausebox .ptools button{background:var(--bg)}
+.pausebox h3{font-size:clamp(19px,1.7vw,23px)}
+.pausebox .timer{width:150px;height:150px;margin:2px auto 0}.pausebox .timer .t{font-size:36px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.tabs button{height:46px;padding:0 18px;border-radius:10px;background:var(--card);font-weight:700;font-size:15px}
+.tabs button.on{background:var(--navy);color:#fff}
+.fpanel{display:none;margin-top:16px}.fpanel.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.fhead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.fhead p{margin:4px 0 0;color:var(--soft)}
+.motto{background:var(--orange);color:#fff;font:700 16px Outfit,sans-serif;padding:8px 14px;border-radius:99px;white-space:nowrap}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:8px;font-size:14px;font-weight:700;color:var(--soft)}
+.meta span{background:var(--card);padding:6px 10px;border-radius:4px;display:flex;gap:6px}.meta i{flex:1;font-style:normal;color:var(--ink);border-bottom:1px solid var(--line);min-width:20px;outline:none}
+.ftitle{font-weight:700;margin:0 0 8px}
+table.form{width:100%;border-collapse:collapse;font-size:15px}
+table.form th{background:var(--navy);color:#fff;text-align:left;padding:7px 10px;font-weight:700}
+table.form td{border-bottom:1px solid var(--line);padding:6px 10px;height:32px}
+table.form td:first-child{font-weight:600;width:45%}
+table.form td[contenteditable]{background:var(--card)}
+.check3 th:not(:first-child),.check3 td:not(:first-child){text-align:center;width:74px}
+.check3 td:first-child{width:auto}
+.check3 button{width:30px;height:30px;border:2px solid var(--blue);border-radius:4px;background:var(--bg);color:#fff;font-weight:800}
+.check3 button.on{background:var(--blue)}
+.qbox{color:#fff;padding:22px;border-radius:4px}.qbox h4{font:700 20px Outfit,sans-serif;margin:0 0 10px}
+.qbox ol{margin:0;padding-left:22px;display:grid;gap:8px;font-size:16px}
+.said{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.said button{text-align:left;background:var(--card);border-radius:4px;padding:12px 14px 12px 52px;position:relative;font-size:15px;line-height:1.4;min-height:84px;transition:transform .2s}
+.said button:hover{transform:translateY(-2px)}
+.said button::before{content:"“";position:absolute;left:12px;top:12px;width:28px;height:28px;display:grid;place-items:center;color:#fff;font:800 26px/1 Outfit,sans-serif;padding-top:8px;box-sizing:border-box;background:var(--c)}
+.spot .spotin{background:var(--navy);color:#fff;border-radius:12px;padding:clamp(26px,4vw,54px);width:min(900px,100%)}
+.spot .quote{margin:26px 0 0}.spot .ptools{color:#c9ccf0}.spot .ptools button{background:rgba(255,255,255,.14);color:#fff}
+@media(max-width:900px){.ladpause,.fgrid{grid-template-columns:1fr}.said{grid-template-columns:1fr 1fr}.meta{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.said{grid-template-columns:1fr}}
 .trio{align-items:end;margin-top:34px}
 .trio .tile{display:flex;flex-direction:column;gap:clamp(40px,8vh,90px);padding:clamp(22px,2.4vw,34px)}
 .trio .tile:nth-child(1){min-height:240px}.trio .tile:nth-child(2){min-height:300px}.trio .tile:nth-child(3){min-height:360px}
@@ -313,6 +351,14 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
  </div>
 </section>
 
+<section class="slide" id="colleagues-said" data-sec="1">
+ <div class="wrap">
+  <h2>What My Colleagues Said</h2>
+  <p class="sub">Tap any quote to spotlight it</p>
+  <div class="said" id="said"></div>
+ </div>
+</section>
+
 <section class="slide" id="research" data-sec="1">
  <div class="wrap">
   <h2>What Does Research Say?</h2>
@@ -346,21 +392,83 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
  </div>
 </section>
 
+<section class="slide" id="observation-form" data-sec="2">
+ <div class="wrap">
+  <h2>Sample Observation Forms</h2>
+  <p class="sub">Three research-based tools · choose a form to explore</p>
+  <div class="tabs" role="tablist">
+   <button class="on" data-tab="0" role="tab">Gosling (2002)</button>
+   <button data-tab="1" role="tab">Ladyshewsky (2014)</button>
+   <button data-tab="2" role="tab">Hendry &amp; Oliver (2012)</button>
+  </div>
+
+  <div class="fpanel on" data-panel="0">
+   <div class="fhead"><div><h3>Gosling's Peer Observation of Teaching</h3><p>One of the most cited frameworks in higher education.</p></div><span class="motto">Evidence, not judgment</span></div>
+   <div class="fgrid">
+    <div>
+     <div class="meta"><span>Observer: <i contenteditable="true"></i></span><span>Observee: <i contenteditable="true"></i></span><span>Date: <i contenteditable="true"></i></span><span>Course: <i contenteditable="true"></i></span></div>
+     <table class="form"><thead><tr><th>Observation area</th><th>Comments</th></tr></thead><tbody>
+      <tr><td>Lesson objectives clear?</td><td contenteditable="true"></td></tr>
+      <tr><td>Organization of session</td><td contenteditable="true"></td></tr>
+      <tr><td>Student engagement</td><td contenteditable="true"></td></tr>
+      <tr><td>Teaching methods used</td><td contenteditable="true"></td></tr>
+      <tr><td>Questioning techniques</td><td contenteditable="true"></td></tr>
+      <tr><td>Use of learning resources</td><td contenteditable="true"></td></tr>
+      <tr><td>Inclusivity and participation</td><td contenteditable="true"></td></tr>
+      <tr><td>Assessment for learning</td><td contenteditable="true"></td></tr>
+      <tr><td>Overall strengths</td><td contenteditable="true"></td></tr>
+      <tr><td>Suggestions for development</td><td contenteditable="true"></td></tr>
+     </tbody></table>
+    </div>
+    <div class="qbox c0"><h4>Post-Observation Reflection</h4><ol>
+     <li>What worked particularly well?</li><li>What evidence supports this?</li><li>What might be improved?</li><li>What action will be taken before the next observation?</li></ol></div>
+   </div>
+  </div>
+
+  <div class="fpanel" data-panel="1">
+   <div class="fhead"><div><h3>Ladyshewsky's Collaborative Peer Coaching Form</h3><p>Designed around peer coaching and collaborative learning.</p></div></div>
+   <div class="fgrid">
+    <div><p class="ftitle">Observation Record</p>
+     <table class="form"><thead><tr><th>Area</th><th>Evidence</th></tr></thead><tbody>
+      <tr><td>Learning outcomes visible</td><td contenteditable="true"></td></tr>
+      <tr><td>Active learning strategies</td><td contenteditable="true"></td></tr>
+      <tr><td>Student-student interaction</td><td contenteditable="true"></td></tr>
+      <tr><td>Teacher facilitation</td><td contenteditable="true"></td></tr>
+      <tr><td>Feedback opportunities</td><td contenteditable="true"></td></tr>
+      <tr><td>Student autonomy</td><td contenteditable="true"></td></tr>
+     </tbody></table>
+    </div>
+    <div class="qbox c1"><h4>Coaching Conversation</h4><ol>
+     <li>What seemed most effective?</li><li>What surprised you?</li><li>One idea to experiment with</li></ol></div>
+   </div>
+  </div>
+
+  <div class="fpanel" data-panel="2">
+   <div class="fhead"><div><h3>Hendry &amp; Oliver Reflective Peer Observation Tool</h3><p>Widely used in university settings.</p></div></div>
+   <div class="fgrid">
+    <div><p class="ftitle">Observer Checklist <span style="font-weight:400;color:var(--soft)">· tap to mark</span></p>
+     <table class="form check3"><thead><tr><th>Item</th><th>Yes</th><th>Partly</th><th>No</th></tr></thead><tbody id="hoRows"></tbody></table>
+    </div>
+    <div class="qbox c3"><h4>Reflective Questions</h4><ol>
+     <li>What learning evidence was visible?</li><li>How were students involved?</li><li>What might enhance learning further?</li></ol></div>
+   </div>
+  </div>
+ </div>
+</section>
+
 <section class="slide" id="ladder" data-sec="2">
  <div class="wrap">
   <h2>The Ladder of Feedback</h2>
   <p class="sub">Perkins (2003) · climb one rung at a time</p>
-  <div class="ladder" id="ladderEl"></div>
- </div>
-</section>
-
-<section class="slide" id="pause" data-sec="2">
- <div class="wrap" style="text-align:center;max-width:900px">
-  <span class="ic c3" style="margin:0 auto" data-i="pause"></span>
-  <p class="kick" style="justify-content:center;margin-top:16px">Pause &amp; Reflect</p>
-  <h2>What kind of feedback would make you excited to invite a colleague back into your classroom?</h2>
-  <div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--card)" stroke-width="8"/><circle id="tArc" cx="50" cy="50" r="45" fill="none" stroke="var(--orange)" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="0"/></svg><span class="t" id="tTxt">1:00</span></div>
-  <div class="ptools" style="justify-content:center"><button id="tGo">Start</button><button id="tReset">Reset</button><button data-min="1">1 min</button><button data-min="2">2 min</button><button data-min="3">3 min</button></div>
+  <div class="ladpause">
+   <div class="ladder" id="ladderEl"></div>
+   <div class="card pausebox step">
+    <p class="kick" style="margin:0"><span class="ic c3" style="width:40px;height:40px" data-i="pause"></span>Pause &amp; Reflect</p>
+    <h3>What kind of feedback would make you excited to invite a colleague back into your classroom?</h3>
+    <div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--line)" stroke-width="8"/><circle id="tArc" cx="50" cy="50" r="45" fill="none" stroke="var(--orange)" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="0"/></svg><span class="t" id="tTxt">1:00</span></div>
+    <div class="ptools" style="justify-content:center"><button id="tGo">Start</button><button id="tReset">Reset</button><button data-min="1">1 min</button><button data-min="2">2 min</button><button data-min="3">3 min</button></div>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -437,6 +545,8 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
  <p id="lMsg" style="color:var(--orange);min-height:1.5em;margin:10px 0"></p><div class="ptools" style="margin:0"><button class="btn" type="submit">Sign in</button><button class="btn ghost" type="button" id="lCancel">Cancel</button></div></form></div>
 <div class="modal" id="att" hidden><div class="sheet wide"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin-right:auto">Attendance · <span id="attN2">0</span></h3><button class="btn ghost" id="attOutAll">Log out everyone</button><button class="btn" id="attCsv">Download CSV</button><button class="btn ghost" id="attClose">Close</button></div>
  <table><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody id="attList"></tbody></table></div></div>
+<div class="modal spot" id="spot" hidden><div class="spotin"><span class="qmark">“</span><p class="quote" id="spotTxt"></p>
+ <div class="ptools" style="justify-content:space-between;margin-top:26px"><span id="spotN"></span><span><button id="spotPrev">← Previous</button> <button id="spotNext">Next →</button> <button id="spotClose">Close</button></span></div></div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="nav"><button class="icon-btn" id="prev" aria-label="Previous">←</button><span class="count" id="count">1 / 22</span><button class="icon-btn" id="next" aria-label="Next">→</button></div>
 
@@ -496,7 +606,7 @@ $$('.flip').forEach(f=>{f.querySelector('.f').onclick=()=>{f.classList.add('open
 const finds=[['hands','Collaboration Improves Practice','Cordingley et al. (2015)'],['users','Collaborative Learning Is Most Powerful','Timperley (2008)'],['lock','Trust Enables Growth','Gosling (2014)'],['brain','Reflection Drives Improvement','Schön (1983); Kolb (1984)']];
 $('#finds').innerHTML=finds.map((f,i)=>`<div class="card step" style="display:flex;gap:20px;align-items:center;padding:0;overflow:hidden"><span class="ic ${C[i]}" style="width:120px;height:130px">${svg(f[0])}</span><div style="padding:16px 16px 16px 0"><h3>${f[1]}</h3><p style="color:var(--orange);font-style:italic;margin:8px 0 0">${f[2]}</p></div></div>`).join('');
 const rungs=[['search','Clarify','Ask clarifying questions'],['heart','Value','Name what works well'],['warn','Concern','Share puzzles & concerns'],['bulb','Suggest','Offer ideas to improve']];
-$('#ladderEl').innerHTML=rungs.map((r,i)=>`<button class="rung ${['c2','c1','c3','c0'][i]} step" style="height:${45+i*18}%"><span class="ic" style="width:auto;justify-content:start;height:auto">${svg(r[0])}</span><span style="margin-top:auto;font-size:14px;font-weight:700;opacity:.85">Step ${i+1}</span><h3 style="font-size:28px">${r[1]}</h3><span style="font-size:15px">${r[2]}</span></button>`).join('');
+$('#ladderEl').innerHTML=rungs.map((r,i)=>`<button class="rung ${['c2','c1','c3','c0'][i]} step" style="height:${55+i*15}%"><span class="ic" style="width:auto;justify-content:start;height:auto">${svg(r[0])}</span><span style="margin-top:auto;font-size:14px;font-weight:700;opacity:.85">Step ${i+1}</span><h3 style="font-size:28px">${r[1]}</h3><span style="font-size:15px">${r[2]}</span></button>`).join('');
 $$('.rung').forEach(r=>r.onclick=()=>{$$('.rung').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')});
 const ring=[['eye','Observe'],['brain','Reflect'],['chat','Discuss'],['done','Refine'],['rocket','Improve']];
 $('#ring').insertAdjacentHTML('beforeend',ring.map((r,i)=>{const a=(-90+i*72)*Math.PI/180;return `<div class="node ${C[i]} step" style="left:${50+38*Math.cos(a)}%;top:${50+38*Math.sin(a)}%">${svg(r[0])}${r[1]}</div>`}).join(''));
@@ -549,6 +659,21 @@ $('#tGo').onclick=()=>{if(tick){clearInterval(tick);tick=null}else{if(left<=0)le
 $('#tReset').onclick=()=>{clearInterval(tick);tick=null;left=total;drawT()};
 $$('[data-min]').forEach(b=>b.onclick=()=>{clearInterval(tick);tick=null;total=left=60*b.dataset.min;drawT()});drawT();
 
+
+// observation form tabs + checklist
+$$('.tabs button').forEach(b=>b.onclick=()=>{$$('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$$('.fpanel').forEach(p=>p.classList.toggle('on',p.dataset.panel===b.dataset.tab))});
+const HO=['Learning outcomes shared','Content aligned with objectives','Students actively engaged','Effective questioning','Timely feedback provided','Session closed effectively'];
+$('#hoRows').innerHTML=HO.map((t,i)=>`<tr><td>${t}</td>${['Yes','Partly','No'].map(v=>`<td><button data-ho="${i}" aria-label="${t}: ${v}"></button></td>`).join('')}</tr>`).join('');
+$('#hoRows').onclick=e=>{const b=e.target.closest('[data-ho]');if(!b)return;const row=b.closest('tr');const was=b.classList.contains('on');row.querySelectorAll('button').forEach(x=>{x.classList.remove('on');x.textContent=''});if(!was){b.classList.add('on');b.textContent='✓'}};
+// colleagues said
+const SAID=["I borrowed a questioning strategy and used it in my next class. The quality of student responses improved immediately.", "Observing a colleague reminded me that there is more than one effective way to teach the same lesson.", "The visit reassured me that other teachers face similar challenges and that I am not alone.", "One conversation changed how I structured group work, and student participation increased noticeably.", "I left with practical ideas that I could implement the very next day.", "The experience was not about being judged. It was about learning together.", "Watching another teacher manage classroom discussions gave me strategies I had never considered before.", "I discovered that some of my best professional development was happening just down the corridor.", "The feedback helped me see strengths in my teaching that I had overlooked.", "Seeing how a colleague engaged quieter students inspired me to rethink my own approach.", "The observation sparked reflection long after the visit ended.", "I went in expecting to observe someone else's teaching. I left reflecting on my own.", "The most valuable part was the professional conversation afterwards.", "A single classroom visit generated more ideas than an entire afternoon of reading.", "Peer learning helped turn everyday teaching experiences into opportunities for growth."];
+const SC=['var(--navy)','var(--blue)','var(--orange)','var(--sky)','var(--amber)'];
+$('#said').innerHTML=SAID.map((q,i)=>`<button data-q="${i}" style="--c:${SC[i%5]}">${esc(q)}</button>`).join('');
+let si=0;const spot=$('#spot');
+const showSpot=i=>{si=(i+SAID.length)%SAID.length;$('#spotTxt').textContent=SAID[si];$('#spotN').textContent=`${si+1} of ${SAID.length}`;spot.hidden=false};
+$('#said').onclick=e=>{const b=e.target.closest('[data-q]');if(b)showSpot(+b.dataset.q)};
+$('#spotPrev').onclick=()=>showSpot(si-1);$('#spotNext').onclick=()=>showSpot(si+1);$('#spotClose').onclick=()=>spot.hidden=true;
+spot.onclick=e=>{if(e.target===spot)spot.hidden=true};
 // deck navigation
 const deck=$('#deck'),slides=$$('.slide');let cur=0;
 slides.forEach(s=>{if(s.querySelector('.step'))s.insertAdjacentHTML('beforeend','<div class="hint">Press → or Next to reveal</div>')});
@@ -561,7 +686,7 @@ function setCur(i){cur=i;$('#count').textContent=`${i+1} / ${slides.length}`;$('
 function next(){const hid=stepsOf(cur).find(s=>!s.classList.contains('on'));if(hid){hid.classList.add('on');setCur(cur)}else go(cur+1)}
 function prev(){go(cur-1,true)}
 $('#next').onclick=next;$('#prev').onclick=prev;
-document.addEventListener('keydown',e=>{if(e.target.closest('input,[contenteditable]'))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,[contenteditable]'))return;if(!$('#spot').hidden){if(e.key==='ArrowRight')showSpot(si+1);if(e.key==='ArrowLeft')showSpot(si-1);if(e.key==='Escape')$('#spot').hidden=true;e.preventDefault();return}if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();next()}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();prev()}});
 let st;deck.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){stepsOf(i).forEach(s=>s.classList.add('on'));setCur(i)}},120)});
 $('#fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
 function fromHash(){const i=slides.findIndex(s=>s.id===location.hash.slice(1));if(i>=0){stepsOf(i).forEach(s=>s.classList.add('on'));slides[i].scrollIntoView({inline:'start',block:'nearest'});setCur(i)}else setCur(0)}
