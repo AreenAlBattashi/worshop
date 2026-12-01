@@ -162,6 +162,20 @@ table.form td[contenteditable]{background:var(--card)}
 .spot .quote{margin:26px 0 0}.spot .ptools{color:#c9ccf0}.spot .ptools button{background:rgba(255,255,255,.14);color:#fff}
 @media(max-width:900px){.ladpause,.fgrid{grid-template-columns:1fr}.said{grid-template-columns:1fr 1fr}.meta{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.said{grid-template-columns:1fr}}
+#peer-vs-formal h2{font-size:clamp(26px,2.7vw,36px)}#peer-vs-formal .sub{font-size:17px;margin-top:6px}
+.vs{width:100%;border-collapse:separate;border-spacing:0 3px;margin-top:10px;font-size:clamp(13.5px,1.05vw,15px);line-height:1.3}
+.vs thead th{text-align:left;font:700 clamp(15px,1.3vw,18px) Outfit,sans-serif;padding:0 12px 6px;vertical-align:bottom}
+.vs thead th .ic{width:34px;height:34px;display:inline-grid;vertical-align:middle;margin-right:10px}.vs thead th .ic svg{width:18px;height:18px}
+.vs thead .vp{color:var(--orange)}.vs thead .vf{color:var(--navy)}
+.vs tbody th{text-align:left;font-weight:700;width:18%;padding:6px 12px;background:var(--card);color:var(--ink)}
+.vs tbody td{padding:6px 12px;width:41%}
+.vs tbody td:nth-child(2){background:var(--warm)}.vs tbody td:nth-child(3){background:var(--card2)}
+.vs tbody tr{cursor:pointer;transition:opacity .25s}
+.vs.focus tbody tr{opacity:.35}.vs.focus tbody tr.sel{opacity:1}
+.vs tbody tr.sel th{background:var(--navy);color:#fff}
+.vs tbody tr.sel td{font-weight:700}
+@media(max-width:700px){.vs,.vs tbody,.vs tr,.vs th,.vs td{display:block;width:auto!important}.vs thead{display:none}.vs tbody tr{margin-bottom:10px}
+ .vs tbody td:nth-child(2)::before{content:"Peer: ";font-weight:700;color:var(--orange)}.vs tbody td:nth-child(3)::before{content:"Formal: ";font-weight:700;color:var(--navy)}}
 .trio{align-items:end;margin-top:34px}
 .trio .tile{display:flex;flex-direction:column;gap:clamp(40px,8vh,90px);padding:clamp(22px,2.4vw,34px)}
 .trio .tile:nth-child(1){min-height:240px}.trio .tile:nth-child(2){min-height:300px}.trio .tile:nth-child(3){min-height:360px}
@@ -265,6 +279,29 @@ table.form td[contenteditable]{background:var(--card)}
    <div class="tile c1 step"><span class="ic" data-i="book"></span><p class="quote">Learning.</p></div>
    <div class="tile c3 step"><span class="ic" data-i="brain"></span><p class="quote">Reflecting.</p></div>
   </div>
+ </div>
+</section>
+
+<section class="slide" id="peer-vs-formal" data-sec="0">
+ <div class="wrap">
+  <h2>Peer Collaborative Observation versus Formal Classroom Observation</h2>
+  <p class="sub">Tap a row to highlight it</p>
+  <table class="vs" id="vsTable">
+   <thead><tr><th>Aspect</th><th class="vp"><span class="ic c3" data-i="users"></span>Peer Collaborative Observation</th><th class="vf"><span class="ic c0" data-i="clip"></span>Formal Classroom Observation</th></tr></thead>
+   <tbody>
+      <tr><th scope="row">Purpose</th><td>Professional growth, reflection, and sharing good practices.</td><td>Evaluation, quality assurance, or performance review.</td></tr>
+      <tr><th scope="row">Observer</th><td>A colleague or peer teacher.</td><td>Line manager, HoD, coordinator, or designated evaluator.</td></tr>
+      <tr><th scope="row">Nature</th><td>Developmental and supportive.</td><td>Evaluative and accountable.</td></tr>
+      <tr><th scope="row">Focus</th><td>Exploring teaching strategies, student engagement, and mutual learning.</td><td>Measuring performance against established standards and criteria.</td></tr>
+      <tr><th scope="row">Feedback Style</th><td>Informal, constructive dialogue between colleagues.</td><td>Structured feedback with documented outcomes.</td></tr>
+      <tr><th scope="row">Judgment</th><td>Non-judgmental; aimed at improvement rather than assessment.</td><td>Includes judgments regarding teaching effectiveness and performance.</td></tr>
+      <tr><th scope="row">Documentation</th><td>Usually light documentation or reflective notes.</td><td>Formal observation form, report, or score sheet.</td></tr>
+      <tr><th scope="row">Impact on Appraisal</th><td>Typically not linked to performance appraisal.</td><td>Often contributes to appraisal, promotion, or quality assurance processes.</td></tr>
+      <tr><th scope="row">Teacher Comfort Level</th><td>Usually higher because of trust and collaboration.</td><td>Can create anxiety due to evaluative implications.</td></tr>
+      <tr><th scope="row">Relationship</th><td>Collegial partnership.</td><td>Supervisory relationship.</td></tr>
+      <tr><th scope="row">Outcomes</th><td>Shared learning, reflection, and professional development.</td><td>Evaluation, recommendations, and accountability.</td></tr>
+   </tbody>
+  </table>
  </div>
 </section>
 
@@ -558,6 +595,7 @@ const I={
  globe:'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.9A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2h3a15 15 0 0 0 1.3 3.9A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.9A15 15 0 0 0 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.9a15 15 0 0 0 1.3-3.9h3a8 8 0 0 1-4.3 3.9zm1.7-5.9a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/>',
  users:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 13c-4 0-7 2-7 4.5V20h14v-2.5C16 15 13 13 9 13zm8 0c-.5 0-1 0-1.4.1 1.5 1.1 2.4 2.6 2.4 4.4V20h5v-2.5c0-2.5-2.7-4.5-6-4.5z"/>',
  ear:'<path d="M17 20c-.3 0-.6-.1-.8-.2-.7-.4-1.2-.9-1.7-2.4-.5-1.6-1.5-2.3-2.4-3-.8-.6-1.6-1.2-2.3-2.5C9.3 11 9 9.9 9 9c0-2.8 2.2-5 5-5s5 2.2 5 5h2c0-3.9-3.1-7-7-7S7 5.1 7 9c0 1.3.4 2.7 1.1 3.9.9 1.7 2 2.5 2.8 3.2.8.6 1.4 1.1 1.7 2 .6 1.8 1.4 2.8 2.7 3.6.5.2 1.1.3 1.6.3 2.2 0 4-1.8 4-4h-2c0 1.1-.9 2-2 2zM7.6 2.6 6.2 1.2C4.2 3.2 3 6 3 9s1.2 5.8 3.2 7.8l1.4-1.4C6 13.7 5 11.5 5 9s1-4.7 2.6-6.4zM11.5 9a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0z"/>',
+ clip:'<path d="M19 3h-4.2A3 3 0 0 0 12 1a3 3 0 0 0-2.8 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-2 14-4-4 1.4-1.4L10 14.2l6.6-6.6L18 9z"/>',
  pin:'<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/>',
  camera:'<path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/>',
  hands:'<path d="M12.6 5.4 10 8l1.4 1.4 2.6-2.6 4 4-2 2-4.6-4.6-1.4 1.4L14.6 14l-1.3 1.3-3-3-1.4 1.4 3 3-1 1-3-3-1.4 1.4 3 3-.6.6L2 13.9 6.8 9l3-3a3 3 0 0 1 2.8-.6zM22 10l-6-6-1.4 1.4 6 6z"/>',
@@ -674,6 +712,9 @@ const showSpot=i=>{si=(i+SAID.length)%SAID.length;$('#spotTxt').textContent=SAID
 $('#said').onclick=e=>{const b=e.target.closest('[data-q]');if(b)showSpot(+b.dataset.q)};
 $('#spotPrev').onclick=()=>showSpot(si-1);$('#spotNext').onclick=()=>showSpot(si+1);$('#spotClose').onclick=()=>spot.hidden=true;
 spot.onclick=e=>{if(e.target===spot)spot.hidden=true};
+// peer vs formal: tap a row to highlight
+$('#vsTable tbody').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;const t=$('#vsTable'),was=tr.classList.contains('sel');
+ t.querySelectorAll('tbody tr').forEach(r=>r.classList.remove('sel'));if(!was)tr.classList.add('sel');t.classList.toggle('focus',!was)};
 // deck navigation
 const deck=$('#deck'),slides=$$('.slide');let cur=0;
 slides.forEach(s=>{if(s.querySelector('.step'))s.insertAdjacentHTML('beforeend','<div class="hint">Press → or Next to reveal</div>')});
