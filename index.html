@@ -180,6 +180,9 @@ table.form td[contenteditable]{background:var(--card)}
 .refs li{break-inside:avoid;padding-left:2em;text-indent:-2em;margin-bottom:12px}
 .refs a{color:var(--blue);overflow-wrap:anywhere}
 @media(max-width:800px){.refs{columns:1}}
+.qrslide{display:grid;grid-template-columns:1.1fr .9fr;gap:5vw;align-items:center}
+.qrbox.big{padding:18px}.qrbox.big img{display:block;width:min(400px,70vw,52vh);height:auto}
+@media(max-width:800px){.qrslide{grid-template-columns:1fr}.qrbox.big{justify-self:start}}
 .trio{align-items:end;margin-top:34px}
 .trio .tile{display:flex;flex-direction:column;gap:clamp(40px,8vh,90px);padding:clamp(22px,2.4vw,34px)}
 .trio .tile:nth-child(1){min-height:240px}.trio .tile:nth-child(2){min-height:300px}.trio .tile:nth-child(3){min-height:360px}
@@ -230,6 +233,18 @@ table.form td[contenteditable]{background:var(--card)}
 </header>
 
 <main class="deck" id="deck">
+
+<section class="slide" id="attendance" data-sec="0">
+ <div class="wrap qrslide">
+  <div>
+   <div class="kick">Attendance</div>
+   <h2>Session 8 – Peer Collaborative Learning</h2>
+   <p class="lead" style="margin-top:16px">Scan the QR code with your phone camera to record your attendance.</p>
+   <a class="btn" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=O3Mr3CSidkWYOdDKcgsAMvDSZL6ZsBFMjvG2ShjDELBUMElMUDRLMzNVWkdRREVKWUFJVUxPNUxaUy4u&amp;origin=QRCode" target="_blank" rel="noopener" style="margin-top:12px;text-decoration:none">Open the attendance form ↗</a>
+  </div>
+  <div class="qrbox big"><img src="attendance-qr.png" alt="QR code for the Session 8 attendance form"></div>
+ </div>
+</section>
 
 <section class="slide dark" id="welcome" data-sec="0">
  <div class="wrap hero">
@@ -503,15 +518,6 @@ table.form td[contenteditable]{background:var(--card)}
  </div>
 </section>
 
-<section class="slide" id="reflection-research" data-sec="3">
- <div class="wrap">
-  <h2>The Research Behind Reflection</h2>
-  <p class="sub">Schön (1983); Kolb (1984)</p>
-  <div class="eq"><div class="grey">Experience</div><div class="op" style="color:var(--orange)">≠</div><div class="grey" style="grid-column:3/6">Improvement</div></div>
-  <div class="eq step"><div class="c1" style="color:#fff">Reflection</div><div class="op">+</div><div class="c3" style="color:#fff">Action</div><div class="op">=</div><div class="c0" style="color:#fff">Improvement</div></div>
- </div>
-</section>
-
 <section class="slide" id="reflective-practice" data-sec="3">
  <div class="wrap grid g2" style="margin-top:0;align-items:center">
   <div><h2>Reflective Practice</h2><div class="ring" id="ring"><div class="o"></div><div class="c">Reflective<br>Practice</div></div></div>
@@ -588,6 +594,20 @@ table.form td[contenteditable]{background:var(--card)}
  </div>
 </section>
 
+
+<section class="slide" id="feedback" data-sec="4">
+ <div class="wrap qrslide">
+  <div>
+   <div class="kick">Your Feedback</div>
+   <h2>Thank you! Please share your feedback</h2>
+   <p class="lead" style="margin-top:16px">Scan the QR code to complete the session feedback survey.</p>
+   <p class="url" style="margin:14px 0">surveyportal.utas.edu.om</p>
+   <a class="btn" href="https://surveyportal.utas.edu.om/ay26-27/index.php/749142?lang=en" target="_blank" rel="noopener" style="text-decoration:none">Open the feedback survey ↗</a>
+  </div>
+  <div class="qrbox big"><img src="feedback-qr.png" alt="QR code for the session feedback survey"></div>
+ </div>
+</section>
+
 </main>
 
 <div class="modal" id="modal" hidden><form class="sheet" id="lForm"><h3>Presenter sign in</h3><p style="color:var(--soft);margin:6px 0 0">Use an account listed as a presenter in Supabase.</p>
@@ -638,7 +658,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const LIVE={on:false,counts:{},words:{},hands:0,att:[]};
 const store={get(k,d){try{const v=localStorage.getItem('pcl-'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('pcl-'+k,JSON.stringify(v))}catch(e){}}};
 
-const SECS=[['Opening','door','quick-question'],['Classroom Visits','eye','my-why'],['Feedback','chat','supportive-feedback'],['Reflection','brain','reflection-research'],['Closing','seed','the-room']];
+const SECS=[['Opening','door','quick-question'],['Classroom Visits','eye','my-why'],['Feedback','chat','supportive-feedback'],['Reflection','brain','reflective-practice'],['Closing','seed','the-room']];
 
 // static fills
 $('#secs').innerHTML=SECS.map((s,i)=>`<button data-sec-go="${i}" title="${s[0]}">${i+1}<span class="lbl"> · ${s[0]}</span></button>`).join('');

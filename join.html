@@ -86,6 +86,7 @@ const POLLS={ideas:['Research','Workshops','Online Communities','Colleagues'],
  skip:['Observation','Reflection','Conversation','Action']};
 const MISSION=['One Strategy','One Question','One Engagement Technique','One Reflection'];
 const ACT={
+ attendance:{t:'Session 8 attendance',d:'Please record your attendance using the official form.',link:['Open the attendance form','https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=O3Mr3CSidkWYOdDKcgsAMvDSZL6ZsBFMjvG2ShjDELBUMElMUDRLMzNVWkdRREVKWUFJVUxPNUxaUy4u&origin=QRCode']},
  welcome:{t:'Welcome!',d:'The session will begin shortly.'},
  join:{t:"You're checked in",d:'Keep this page open. Questions will appear here when it is time to answer.'},
  journey:{t:"Today's Journey",d:'Opening · Classroom Visits · Feedback · Reflection · Closing'},
@@ -103,13 +104,13 @@ const ACT={
  'supportive-feedback':{k:'Before We Look at the Form',poll:'feedback',q:'What makes feedback feel supportive?'},
  'observation-form':{t:'Sample Observation Forms',d:'Gosling (2002) · Ladyshewsky (2014) · Hendry & Oliver (2012)'},
  ladder:{t:'The Ladder of Feedback',d:'Clarify → Value → Concern → Suggest. Pause & reflect: what kind of feedback would make you excited to invite a colleague back into your classroom?'},
- 'reflection-research':{t:'The Research Behind Reflection',d:'Reflection + Action = Improvement'},
  'reflective-practice':{t:'Reflective Practice',d:'Observe · Reflect · Discuss · Refine · Improve'},
  discussion:{k:'Discussion',poll:'skip',q:'Which stage do we skip most often?'},
  mission:{k:'Your Learning Mission',mission:1,q:'During your visit, collect:'},
  'the-room':{t:'“The Smartest Person in the Room Is the Room”',d:'— David Weinberger'},
  'final-thought':{t:'A Final Thought',d:'Sometimes, it begins with a simple conversation between colleagues.'},
  references:{t:'References',d:'The full reference list is on the big screen.'},
+ feedback:{t:'Please share your feedback',d:'Complete the session feedback survey.',link:['Open the feedback survey','https://surveyportal.utas.edu.om/ay26-27/index.php/749142?lang=en']},
  'thank-you':{t:'Thank you for joining!',d:'Open Doors. Shared Learning. Collective Growth.'}};
 
 const cleanUrl=u=>String(u||'').trim().replace(/\/+$/,'').replace(/\/(rest|auth|realtime)\/v1.*$/i,'');
@@ -163,7 +164,7 @@ async function save(activity,value){mine[activity]=value;render();
  const s=$('#saved');if(s)s.textContent=error?'Could not save: '+error.message:'Saved ✓ — you can change your answer.'}
 function render(){
  const a=ACT[slide]||ACT.welcome,box=$('#act');
- if(a.t){box.innerHTML=`<div class="wait"><div class="sq"><i class="c0"></i><i class="c3"></i><i class="c1"></i></div><h2 style="font-size:26px">${esc(a.t)}</h2><p class="muted">${esc(a.d||'')}</p><p class="muted" style="margin-top:22px">Watch the big screen — questions will appear here.</p></div>`;return}
+ if(a.t){box.innerHTML=`<div class="wait"><div class="sq"><i class="c0"></i><i class="c3"></i><i class="c1"></i></div><h2 style="font-size:26px">${esc(a.t)}</h2><p class="muted">${esc(a.d||'')}</p>${a.link?`<a class="btn" style="display:grid;place-items:center;text-decoration:none" href="${a.link[1]}" target="_blank" rel="noopener">${esc(a.link[0])} ↗</a>`:'<p class="muted" style="margin-top:22px">Watch the big screen — questions will appear here.</p>'}</div>`;return}
  let h=`<div class="kick">${esc(a.k)}</div><h2 class="q">${esc(a.q)}</h2>`;
  if(a.poll){h+=`<div class="opts">${POLLS[a.poll].map((o,i)=>`<button class="opt ${mine[a.poll]===String(i)?'sel':''}" data-v="${i}"><i class="c${i}">${a.poll==='feedback'?'ABCD'[i]:i+1}</i>${esc(o)}</button>`).join('')}</div>`}
  if(a.hands){h+=`<div class="opts">${['yes','no'].map(v=>`<button class="opt ${mine.hands===v?'sel':''}" data-h="${v}"><i class="${v==='yes'?'c3':'c1'}">${v==='yes'?'✋':'–'}</i>${v==='yes'?'Yes, I have':'Not yet'}</button>`).join('')}</div>`}
